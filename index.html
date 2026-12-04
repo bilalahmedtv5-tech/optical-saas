@@ -68,10 +68,11 @@ var N=function(x){return Number(x)||0},rs=function(x){return (db.set.currency||'
 var tmr;function toast(m,ms){var t=$('t');t.textContent=m;t.style.display='block';clearTimeout(tmr);tmr=setTimeout(function(){t.style.display='none'},ms||2600)}
 function bad(r){if(r&&r.error){toast(r.error.message);return true}return false}
 /* ---------- login ---------- */
+var DEMO=false,REAL=null;
 var mode='login',recovering=/type=recovery/.test(location.hash);
 if(/error_description=/.test(location.hash)){history.replaceState(null,'',location.pathname);setTimeout(function(){toast('Reset link purana ya galat hai. Dobara try karein')},600)}
 function authUI(m){if(m)mode=m;if(mode=='forgot')return forgotUI();var reg=mode=='reg';$('nav').innerHTML='';$('sn').textContent='Optical Shop Manager';$('today').textContent=reg?'Naya account banayein':'Login';
- $('v').innerHTML='<div class="brand"><div class="lg">'+LOGO+'</div><h2>'+(reg?'Dukaan ka account banayein':'Khush aamdeed')+'</h2><p class="m">Optical shop ka poora hisaab, ek jagah</p></div><div class="card">'+(reg?'<label>Shop ka naam (zaroori)</label><input id="sh1" placeholder="Jaise: Noor Opticals">':'')+'<label>Email</label><input id="em" type="email" autocomplete="email"><label>Password (kam az kam 6 harf)</label><input id="pw" type="password" autocomplete="'+(reg?'new-password':'current-password')+'"><div class="bar"><button data-c="'+(reg?'signup()':'login()')+'">'+(reg?'Account banayein':'Login')+'</button></div><div class="bar"><button class="g" data-c="authUI(\''+(reg?'login':'reg')+'\')">'+(reg?'Pehle se account hai? Login':'Naya account banayein')+'</button></div>'+(reg?'':'<div class="bar"><button class="g" data-c="authUI(\'forgot\')">Password bhool gaye?</button></div>')+'</div>'}
+ $('v').innerHTML='<div class="brand"><div class="lg">'+LOGO+'</div><h2>'+(reg?'Dukaan ka account banayein':'Khush aamdeed')+'</h2><p class="m">Optical shop ka poora hisaab, ek jagah</p></div><div class="card">'+(reg?'<label>Shop ka naam (zaroori)</label><input id="sh1" placeholder="Jaise: Noor Opticals">':'')+'<label>Email</label><input id="em" type="email" autocomplete="email"><label>Password (kam az kam 6 harf)</label><input id="pw" type="password" autocomplete="'+(reg?'new-password':'current-password')+'"><div class="bar"><button data-c="'+(reg?'signup()':'login()')+'">'+(reg?'Account banayein':'Login')+'</button></div><div class="bar"><button class="g" data-c="authUI(\''+(reg?'login':'reg')+'\')">'+(reg?'Pehle se account hai? Login':'Naya account banayein')+'</button></div>'+(reg?'':'<div class="bar"><button class="g" data-c="authUI(\'forgot\')">Password bhool gaye?</button></div><div class="bar"><button data-c="startDemo()" style="background:var(--acc);color:#1d1306">Pehle Demo dekhein (data save nahi hota)</button></div>')+'</div>'}
 function forgotUI(){$('nav').innerHTML='';$('sn').textContent='Optical Shop Manager';$('today').textContent='Password reset';
  $('v').innerHTML='<div class="brand"><div class="lg">'+LOGO+'</div><h2>Password bhool gaye?</h2><p class="m">Apni email likhein, reset ka link bhej diya jayega</p></div><div class="card"><label>Email</label><input id="em" type="email" autocomplete="email"><div class="bar"><button data-c="sendReset()">Reset link bhejein</button></div><div class="bar"><button class="g" data-c="authUI(\'login\')">Wapas Login</button></div></div>'}
 async function sendReset(){var e=$('em').value.trim();if(!e)return toast('Email likhein');var r=await SB.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});if(bad(r))return;toast('Link bhej diya gaya hai. Inbox aur Spam dono dekhein');authUI('login')}
@@ -83,7 +84,7 @@ async function login(){var r=await SB.auth.signInWithPassword({email:$('em').val
 async function signup(){var shop=$('sh1').value.trim();if(!shop)return toast('Shop ka naam likhna zaroori hai');
  var r=await SB.auth.signUp({email:$('em').value.trim(),password:$('pw').value,options:{data:{shop:shop}}});if(bad(r))return;
  if(r.data.session)boot();else{toast('Email check karein, confirm link dabayein, phir Login karein');authUI('login')}}
-async function logout(){await SB.auth.signOut();U=null;db.orders=[];db.frames=[];db.lenses=[];authUI()}
+async function logout(){if(DEMO){DEMO=false;SB=REAL}else await SB.auth.signOut();U=null;db.orders=[];db.frames=[];db.lenses=[];db.set={shop:'My Optical Shop',phone:'',currency:'Rs'};tab='home';authUI()}
 async function boot(){var s=await SB.auth.getSession();if(recovering&&s.data.session)return recoveryUI();recovering=false;if(!s.data.session)return authUI();U=s.data.session.user;await load();render()}
 async function load(){var r=await Promise.all([SB.from('orders').select('*').order('created_at'),SB.from('frames').select('*').order('created_at'),SB.from('lenses').select('*').order('created_at'),SB.from('settings').select('*').maybeSingle()]);
  if(bad(r[0])||bad(r[1])||bad(r[2]))return;
@@ -194,8 +195,10 @@ function pdf2(o){var J=window.jspdf;if(!J)return null;var d=new J.jsPDF({unit:'m
  rows.forEach(function(r){d.setTextColor(G[0],G[1],G[2]);d.setFont('helvetica','normal');d.text(r[0],10,ry);d.setTextColor(K[0],K[1],K[2]);d.setFont('helvetica','bold');d.text(String(r[1]).slice(0,48),48,ry);d.setDrawColor(225,233,235);d.line(10,ry+2.5,138,ry+2.5);ry+=8});
  d.setFillColor(238,245,247);d.roundedRect(10,154,128,36,3,3,'F');d.setFont('helvetica','normal');d.setFontSize(10);d.setTextColor(G[0],G[1],G[2]);d.text('Total',16,163);d.text('Advance',16,171);d.setTextColor(K[0],K[1],K[2]);d.setFont('helvetica','bold');d.text(rs(o.total),132,163,{align:'right'});d.text(rs(o.paid),132,171,{align:'right'});
  d.setFillColor(b>0?A[0]:30,b>0?A[1]:140,b>0?A[2]:80);d.roundedRect(14,175,120,11,2.5,2.5,'F');d.setTextColor(255,255,255);d.setFontSize(11);d.text(b>0?'Baqaya (Balance)':'Payment Complete',19,182.2);d.setFontSize(12);d.text(b>0?rs(b):'Paid',129,182.2,{align:'right'});
- d.setTextColor(G[0],G[1],G[2]);d.setFont('helvetica','normal');d.setFontSize(9);if(o.note)d.text('Note: '+o.note.slice(0,70),10,197);d.setTextColor(T[0],T[1],T[2]);d.setFont('helvetica','bold');d.setFontSize(10);d.text('Shukriya! Dobara tashreef layein.',74,205,{align:'center'});return d}
-async function sendWA(id){var o=db.orders.find(function(x){return x.id==id}),d=pdf2(o),u='';
+ d.setTextColor(G[0],G[1],G[2]);d.setFont('helvetica','normal');d.setFontSize(9);if(o.note)d.text('Note: '+o.note.slice(0,70),10,197);d.setTextColor(T[0],T[1],T[2]);d.setFont('helvetica','bold');d.setFontSize(10);d.text('Shukriya! Dobara tashreef layein.',74,205,{align:'center'});
+ if(DEMO){try{d.setGState(new d.GState({opacity:.13}))}catch(e){}d.setTextColor(200,30,30);d.setFont('helvetica','bold');d.setFontSize(70);d.text('DEMO',74,125,{align:'center',angle:35});try{d.setGState(new d.GState({opacity:1}))}catch(e){}}
+ return d}
+async function sendWA(id){if(DEMO)return toast('Demo mein WhatsApp slip nahi jati. Asli account mein chalti hai',4000);var o=db.orders.find(function(x){return x.id==id}),d=pdf2(o),u='';
  if(d){toast('Slip upload ho rahi hai...');try{var p=U.id+'/'+uid()+'.pdf',up=await SB.storage.from('slips').upload(p,d.output('blob'),{contentType:'application/pdf'});
   if(up.error)throw up.error;u=SB.storage.from('slips').getPublicUrl(p).data.publicUrl}catch(e){u='';toast('Slip upload nahi hui ('+(e.message||'error')+'). Sirf message khul raha hai')}}
  location.href='https://wa.me/'+o.phone+'?text='+encodeURIComponent(msg(o,u))}
@@ -231,15 +234,16 @@ async function setS(){var s={user_id:U.id,shop:$('sp').value||'My Optical Shop',
 var pk=function(x){return 'Rs '+N(x).toLocaleString('en-US')};
 async function loadSub(){db.sub={plan:'free',expires_at:null};db.isAdmin=false;try{var a=await SB.from('subscriptions').select('*').maybeSingle();if(a.data)db.sub=a.data;var b=await SB.from('admins').select('user_id').maybeSingle();db.isAdmin=!!b.data}catch(e){}}
 function daysLeft(d){return Math.max(0,Math.ceil((d-new Date())/864e5))}
-function plan(){if(db.isAdmin)return 'admin';if(db.sub&&db.sub.expires_at&&new Date(db.sub.expires_at)>new Date()&&PLANS[db.sub.plan])return db.sub.plan;return 'none'}
-function planLabel(){var p=plan();if(p=='admin')return 'Admin';if(p=='none')return 'Koi plan chalu nahi';return PLANS[p].n+' - '+new Date(db.sub.expires_at).toDateString()+' tak'}
+function plan(){if(DEMO)return 'demo';if(db.isAdmin)return 'admin';if(db.sub&&db.sub.expires_at&&new Date(db.sub.expires_at)>new Date()&&PLANS[db.sub.plan])return db.sub.plan;return 'none'}
+function planLabel(){var p=plan();if(p=='demo')return 'Demo (data save nahi hota)';if(p=='admin')return 'Admin';if(p=='none')return 'Koi plan chalu nahi';return PLANS[p].n+' - '+new Date(db.sub.expires_at).toDateString()+' tak'}
 function monthCount(){var m=iso().slice(0,7);return db.orders.filter(function(o){return o.date.slice(0,7)==m}).length}
 function lock(){$('v').innerHTML='<div class="card" style="text-align:center;padding:28px 18px"><h3 style="margin:0 0 8px">Plan chalu nahi</h3><p class="m">Optical Shop Manager istemal karne ke liye plan lein. Payment check hote hi plan foran chalu ho jata hai.</p><button style="width:100%" data-c="plans()">Plan aur payment</button></div>'}
 function planBar(){var p=plan();if(p=='admin')return '';
+ if(p=='demo')return '<div class="card warn row"><div><b>Demo mode</b><div class="m">Yahan ka data save nahi hota. Sab kuch aazma kar dekhein.</div></div><button class="s" data-c="demoBuy()">Asli account</button></div>';
  if(p=='none')return '<div class="card warn row"><div><b>Plan chalu nahi</b><div class="m">Naya order banane ke liye plan lein</div></div><button class="s" data-c="plans()">Plan lein</button></div>';
  var d=daysLeft(new Date(db.sub.expires_at));return d<=7?'<div class="card warn row"><b>'+PLANS[p].n+' plan '+d+' din mein khatam</b><button class="s" data-c="plans()">Renew</button></div>':''}
 function planCard(){return '<div class="card"><div class="row"><div><div class="m">Aap ka plan</div><b>'+planLabel()+'</b></div><button class="s" data-c="plans()">Plan / Payment</button></div>'+(db.isAdmin?'<div class="bar"><button class="g" data-c="admin()">Admin: payment requests</button></div>':'')+'</div>'}
-async function plans(){await loadSub();var p=plan(),h=await SB.from('payments').select('*').order('created_at',{ascending:false}).limit(5),
+async function plans(){if(DEMO)return demoBuy();await loadSub();var p=plan(),h=await SB.from('payments').select('*').order('created_at',{ascending:false}).limit(5),
  cur=planLabel();
  sheet('<div class="row"><h3>Plan aur payment</h3><button class="g s" data-c="close_()">Band</button></div><div class="card"><div class="m">Mojooda plan</div><b>'+cur+'</b></div>'
  +'<div class="card"><b>Basic</b> '+pk(PLANS.basic.p)+'/mahina<div class="m">Unlimited orders, stock alerts, PDF slip</div><br><b>Pro</b> '+pk(PLANS.pro.p)+'/mahina<div class="m">Basic + staff accounts aur reports (jald aa rahe hain)</div></div>'
@@ -258,6 +262,29 @@ async function admin(){var r=await SB.rpc('admin_payments');if(bad(r))return;
  +(p.status=='pending'?'<div class="bar"><button data-c="appr(\''+p.id+'\')">Approve</button><button class="d" data-c="rej(\''+p.id+'\')">Reject</button></div>':'')+'</div>'}).join('')||'<p class="m">Koi request nahi.</p>')}
 async function appr(id){var r=await SB.rpc('approve_payment',{pid:id});if(bad(r))return;toast('Approve ho gaya');admin()}
 async function rej(id){var r=await SB.rpc('reject_payment',{pid:id});if(bad(r))return;toast('Reject ho gaya');admin()}
+/* ---------- demo ---------- */
+function mk(T){return {from:function(t){var rows=T[t]=T[t]||[],st={op:'select',pl:null,f:[],one:0,ord:null,lim:null,ret:false};
+ var b={select:function(){if(st.op!='select')st.ret=true;return b},insert:function(r){st.op='insert';st.pl=r;return b},update:function(r){st.op='update';st.pl=r;return b},delete:function(){st.op='delete';return b},upsert:function(r){st.op='upsert';st.pl=r;return b},
+  eq:function(k,v){st.f.push([k,v]);return b},order:function(k,o){st.ord=[k,!(o&&o.ascending===false)];return b},limit:function(n){st.lim=n;return b},single:function(){st.one=1;return b},maybeSingle:function(){st.one=2;return b},
+  then:function(res,rej){return Promise.resolve(run()).then(res,rej)}};
+ function match(r){return st.f.every(function(c){return r[c[0]]==c[1]})}
+ function run(){var out;
+  if(st.op=='insert'){var r=Object.assign({id:'d'+Math.random().toString(36).slice(2,9),created_at:new Date().toISOString()},st.pl);if(t=='orders')r.order_no=rows.length+1;rows.push(r);out=[r]}
+  else if(st.op=='update'){out=rows.filter(match);out.forEach(function(r){Object.assign(r,st.pl)})}
+  else if(st.op=='delete'){out=rows.filter(match);T[t]=rows=rows.filter(function(r){return !match(r)})}
+  else if(st.op=='upsert'){out=[Object.assign({},st.pl)];var ex=rows.find(function(r){return r.user_id==st.pl.user_id});if(ex)Object.assign(ex,st.pl);else rows.push(Object.assign({},st.pl))}
+  else{out=rows.filter(match).slice();if(st.ord){var k=st.ord[0],a=st.ord[1];out.sort(function(x,y){return (x[k]>y[k]?1:x[k]<y[k]?-1:0)*(a?1:-1)})}if(st.lim)out=out.slice(0,st.lim)}
+  if(st.one)return {data:out[0]||null,error:null};
+  return {data:(st.op=='select'||st.ret)?out:null,error:null}}
+ return b}}}
+function seed(){var d=new Date().toISOString(),old=new Date(Date.now()-3*864e5).toISOString(),r=function(a,b){return {R:a,L:b}};
+ return {frames:[{id:'f1',name:'Ray Style RS-101',qty:8,min:2,created_at:d},{id:'f2',name:'Classic Metal M22',qty:1,min:2,created_at:d},{id:'f3',name:'Kids Flex K5',qty:5,min:2,created_at:d}],
+ lenses:[{id:'l1',type:'Single Vision',sph:-1,cyl:null,qty:6,min:2,created_at:d},{id:'l2',type:'Single Vision',sph:-2,cyl:-0.5,qty:1,min:2,created_at:d},{id:'l3',type:'Blue Cut',sph:-1.5,cyl:null,qty:4,min:2,created_at:d},{id:'l4',type:'Progressive',sph:1,cyl:null,qty:3,min:2,created_at:d}],
+ orders:[{id:'o1',order_no:1,name:'Ali Raza',phone:'923001112222',rx:r({sph:'-2.00',cyl:'-0.50',axis:'90',add:''},{sph:'-1.75',cyl:'-0.25',axis:'85',add:''}),frame:'Ray Style RS-101',lens:'Single Vision',coat:'Anti-Reflective',total:6500,paid:3000,due:null,note:'',status:'Ordered',created_at:d},
+  {id:'o2',order_no:2,name:'Sana Khan',phone:'923003334444',rx:r({sph:'+1.50',cyl:'',axis:'',add:'+2.00'},{sph:'+1.75',cyl:'',axis:'',add:'+2.00'}),frame:'Classic Metal M22',lens:'Progressive',coat:'',total:12000,paid:12000,due:null,note:'',status:'Ready',created_at:d},
+  {id:'o3',order_no:3,name:'Usman Tariq',phone:'923005556666',rx:r({sph:'-3.00',cyl:'',axis:'',add:''},{sph:'-3.25',cyl:'',axis:'',add:''}),frame:'Kids Flex K5',lens:'Blue Cut',coat:'',total:4500,paid:4500,due:null,note:'',status:'Delivered',created_at:old}],settings:[],payments:[],subscriptions:[],admins:[]}}
+async function startDemo(){DEMO=true;REAL=SB;SB=mk(seed());U={id:'demo',email:'Demo account',created_at:new Date().toISOString(),user_metadata:{shop:'Demo Optical Shop'}};tab='home';await load();render()}
+function demoBuy(){sheet('<div class="row"><h3>Asli account ke liye</h3><button class="g s" data-c="close_()">Band</button></div><div class="card"><p>Ye demo hai, yahan ka data save nahi hota. Apni dukaan ke liye plan lein.</p><p class="m">Basic plan: '+pk(PLANS.basic.p)+' mahina</p><a target="_blank" rel="noopener" href="https://wa.me/'+fixPhone(PAY.ep)+'?text='+encodeURIComponent('Salam, mujhe Optical Shop Manager ka plan chahiye')+'" style="display:block;text-align:center;text-decoration:none;background:var(--pri);color:var(--on);border-radius:14px;padding:12px 16px;font-weight:700">WhatsApp par rabta karein</a></div>')}
 /* ---------- events ---------- */
 function runA(el,attr){var a=el.getAttribute(attr),m=a&&a.match(/^(\w+)\((.*)\)$/);if(!m||typeof window[m[1]]!=='function')return;
  var args=m[2]===''?[]:m[2].split(',').map(function(x){x=x.trim();if(x==='this.value')return el.value;if(/^'.*'$/.test(x))return x.slice(1,-1);return Number(x)});window[m[1]].apply(null,args)}
