@@ -16,7 +16,7 @@ main{padding:14px 14px 0;max-width:640px;margin:auto}
 .hero{position:relative;overflow:hidden;background:var(--pri);color:var(--on);border-radius:22px;padding:20px;margin:-6px 0 12px}
 .hg{position:absolute;right:-18px;top:-14px;width:170px;height:85px;fill:none;stroke:var(--acc);stroke-width:2;opacity:.55}
 .hl{font-size:13px;opacity:.85}.hn{font-size:34px;font-weight:800;letter-spacing:-.5px;margin:2px 0 14px}
-.hr{display:flex;gap:26px}.hr b{display:block;font-size:20px}.hr span{font-size:12px;opacity:.8}
+.hr{display:flex;gap:18px;flex-wrap:wrap}.hr b{display:block;font-size:20px;white-space:nowrap}.hr span{font-size:12px;opacity:.8}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0}
 .stat span{display:block;color:var(--mut);font-size:12.5px;margin-bottom:4px}.stat b{display:block;font-size:20px;font-weight:800}.neg{color:var(--bad)}
@@ -47,6 +47,8 @@ table{width:100%;border-collapse:collapse;text-align:center}td,th{padding:3px}th
 .brand h2{margin:14px 0 4px;font-size:22px}
 #t{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:22px;z-index:9;display:none;max-width:90%;font-weight:600}
 input.bad,select.bad{border-color:var(--bad)!important;background:var(--warnbg)}
+.tag.stReceived{background:var(--warnbg);color:var(--warn)}.tag.stStitching,.tag.stInRepair{background:var(--bluebg);color:var(--blue)}
+.tag.stDone,.tag.stCompleted{background:var(--okbg);color:var(--ok)}.tag.stNew,.tag.stBooked{background:var(--warnbg);color:var(--warn)}.tag.stPreparing,.tag.stBaking,.tag.stWashing,.tag.stInService,.tag.stInProgress{background:var(--bluebg);color:var(--blue)}
 </style></head><body>
 <header><div class="hd"><span class="lg" id="lg"></span><div><h1 id="sn">Optical Shop Manager</h1><small id="today"></small></div></div></header>
 <main id="v"></main>
@@ -56,7 +58,9 @@ input.bad,select.bad{border-color:var(--bad)!important;background:var(--warnbg)}
 <script>
 var LOGO='<svg viewBox="0 0 48 24"><circle cx="12" cy="12" r="9"/><circle cx="36" cy="12" r="9"/><path d="M21 11q3-3 6 0"/></svg>';
 var SB_URL='https://optical-api.bilaldesigner381.workers.dev',SB_KEY='sb_publishable_49rc2JYcuiAP5YdfZcXi1g_RdsJkBh3';
-var PAY={name:'',ep:'03011052305',jc:''};
+var PAY={name:'',ep:'03011052305',jc:'',bank:'',bankTitle:'',bankAcc:''};
+function payInfo(){return 'Ye raqam in mein se kisi ek par bhejein:'+(PAY.ep?'<div class="row" style="margin-top:6px"><span>Easypaisa</span><b style="font-size:16px">'+esc(PAY.ep)+'</b></div>':'')+(PAY.jc?'<div class="row" style="margin-top:6px"><span>JazzCash</span><b style="font-size:16px">'+esc(PAY.jc)+'</b></div>':'')+(PAY.bankAcc?'<div style="margin-top:8px"><b>'+esc(PAY.bank)+'</b><br>Account title: '+esc(PAY.bankTitle)+'<br>Account/IBAN: <b>'+esc(PAY.bankAcc)+'</b></div>':'')+(PAY.name?'<div style="margin-top:6px">Account naam: '+esc(PAY.name)+'</div>':'')}
+function payMethods(){var m=[];if(PAY.ep)m.push('Easypaisa');if(PAY.jc)m.push('JazzCash');if(PAY.bankAcc)m.push('Bank');return m}
 var PLANS={basic:{n:'Basic',p:1200},pro:{n:'Pro',p:2500}};
 var DUR=[[1,1,'1 mahina'],[3,3,'3 mahine'],[12,10,'12 mahine (2 mahine free)']];
 var SB=supabase.createClient(SB_URL,SB_KEY),U=null,tab='home',seg='frames',q='';
@@ -67,12 +71,118 @@ var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){re
 var N=function(x){return Number(x)||0},rs=function(x){return (db.set.currency||'Rs')+' '+N(x).toLocaleString('en-US')};
 var tmr;function toast(m,ms){var t=$('t');t.textContent=m;t.style.display='block';clearTimeout(tmr);tmr=setTimeout(function(){t.style.display='none'},ms||2600)}
 function bad(r){if(r&&r.error){toast(r.error.message);return true}return false}
+/* ---------- business templates ---------- */
+var MEAS=function(k,l){return {k:k,l:l,t:'num',min:1,max:80,u:'inch',g:1,keep:1}};
+var TPL={
+ optical:{n:'Optical Shop',tag:'Eyeglasses | Lenses | Eye Testing',slip:'Order Slip',itemLbl:'Frame',frameWord:'Frame',statuses:['Ordered','Ready','Delivered']},
+ tailor:{n:'Tailor / Boutique',tag:'Tailoring & Stitching',slip:'Stitching Order Slip',sec:'Naap (inches)',itemLbl:'Kapra / Item',frameWord:'Kapra',statuses:['Ordered','Stitching','Ready','Delivered'],reuse:1,
+  fields:[{k:'suit',l:'Kapre ki qisam',t:'select',o:['Shalwar Kameez','Pant Shirt','Waistcoat','Coat Pant','Sherwani','Fancy / Dulhan','Other'],req:1},{k:'qty',l:'Kitne joray',t:'num',min:1,max:50,req:1,def:'1',g:1},
+   Object.assign(MEAS('len','Qameez lambai'),{sech:'Naap (inches)'}),MEAS('chest','Seena'),MEAS('waist','Kamar'),MEAS('hip','Hip'),MEAS('shoulder','Teera'),MEAS('sleeve','Aasteen'),MEAS('collar','Gala'),MEAS('slen','Shalwar lambai'),MEAS('bottom','Pancha')],
+  sum:function(f){return f.suit+' x'+f.qty}},
+ repair:{n:'Mobile Repair',tag:'Mobile Repair & Accessories',slip:'Repair Receipt',sec:'Device aur masla',itemLbl:'Spare part',frameWord:'Part',statuses:['Received','In Repair','Ready','Delivered'],
+  fields:[{k:'brand',l:'Phone brand / model',t:'text',req:1},{k:'imei',l:'IMEI / Serial (optional)',t:'text'},{k:'problem',l:'Masla',t:'select',o:['Screen toot gayi','Battery','Charging port','Software / hang','Water damage','Speaker / Mic','Other'],req:1},{k:'acc',l:'Saath mein diya (charger, cover, SIM...)',t:'text'},{k:'warr',l:'Warranty (din)',t:'num',min:0,max:365,g:1}],
+  sum:function(f){return f.brand+' - '+f.problem}},
+ salon:{n:'Salon / Parlour',tag:'Beauty & Grooming',slip:'Appointment Slip',itemLbl:'Product',statuses:['Booked','In Service','Done'],demoItems:['Shampoo','Hair Color'],
+  fields:[{k:'service',l:'Service',t:'select',o:['Haircut','Hair color','Facial','Bridal makeup','Beard trim','Mehndi','Other'],req:1},{k:'stylist',l:'Stylist',t:'text'},{k:'time',l:'Appointment waqt (jaise 4:30 PM)',t:'text'}]},
+ fashion:{n:'Fashion / Clothing Store',tag:'Fashion & Clothing',slip:'Sales Slip',itemLbl:'Item',decQty:1,demoItems:['Lawn Suit 3pc','Kurta Blue'],
+  fields:[{k:'item',l:'Item / design',t:'text',req:1},{k:'size',l:'Size',t:'select',o:['XS','S','M','L','XL','XXL','Custom']},{k:'color',l:'Color',t:'text',g:1},{k:'qty',l:'Quantity',t:'num',min:1,max:500,req:1,def:'1',g:1}],sum:function(f){return f.item+' x'+f.qty}},
+ laundry:{n:'Laundry / Dry Clean',tag:'Laundry & Dry Cleaning',slip:'Laundry Receipt',itemLbl:'Saman',statuses:['Received','Washing','Ready','Delivered'],demoItems:['Detergent','Hangers'],
+  fields:[{k:'service',l:'Service',t:'select',o:['Wash & Iron','Dry Clean','Iron only','Carpet / Curtain'],req:1},{k:'pcs',l:'Kitne kapre (pieces)',t:'num',min:1,max:500,req:1,def:'1',g:1},{k:'desc',l:'Kapron ki tafseel',t:'text'}],sum:function(f){return f.service+' - '+f.pcs+' pcs'}},
+ workshop:{n:'Car / Bike Workshop',tag:'Auto Repair & Service',slip:'Job Card',itemLbl:'Spare part',statuses:['Received','In Progress','Ready','Delivered'],demoItems:['Engine Oil','Brake Pads'],
+  fields:[{k:'veh',l:'Gari / bike (model)',t:'text',req:1},{k:'reg',l:'Registration number',t:'text'},{k:'work',l:'Kaam',t:'select',o:['Oil change','Service','Brake','AC','Denting / Paint','Engine','Other'],req:1},{k:'km',l:'Meter (km)',t:'num',min:0,max:999999,g:1}],sum:function(f){return f.veh+' - '+f.work}},
+ bakery:{n:'Bakery / Cake Shop',tag:'Cakes & Bakery',slip:'Cake Order Slip',itemLbl:'Ingredient',statuses:['Ordered','Baking','Ready','Delivered'],demoItems:['Flour (kg)','Cream'],
+  fields:[{k:'item',l:'Cake / item',t:'text',req:1},{k:'size',l:'Weight / size (jaise 2 pound)',t:'text'},{k:'flavor',l:'Flavor',t:'text'},{k:'msg',l:'Cake par likhna hai',t:'text'}],sum:function(f){return f.item+(f.size?' - '+f.size:'')}},
+ restaurant:{n:'Restaurant / Catering',tag:'Food & Catering',slip:'Food Order Slip',itemLbl:'Ingredient',statuses:['New','Preparing','Ready','Delivered'],demoItems:['Chicken (kg)','Rice (kg)'],
+  fields:[{k:'type',l:'Order type',t:'select',o:['Takeaway','Delivery','Dine-in','Catering / Event'],req:1},{k:'items',l:'Items / menu',t:'text',req:1},{k:'persons',l:'Kitne log',t:'num',min:1,max:5000,g:1},{k:'addr',l:'Address (delivery ke liye)',t:'text'}],sum:function(f){return f.type+' - '+f.items}},
+ electronics:{n:'Electronics / Mobile Shop',tag:'Electronics & Accessories',slip:'Sales Slip',itemLbl:'Product',decQty:1,demoItems:['Earbuds','Phone Case'],
+  fields:[{k:'product',l:'Product',t:'text',req:1},{k:'serial',l:'Serial / IMEI',t:'text'},{k:'warr',l:'Warranty (din)',t:'num',min:0,max:3650,g:1},{k:'qty',l:'Quantity',t:'num',min:1,max:500,req:1,def:'1',g:1}],sum:function(f){return f.product+' x'+f.qty}},
+ custom:{n:'Other / Apni marzi (khud fields banayein)',tag:'Business Services',slip:'Order Slip',itemLbl:'Item',
+  fields:[{k:'item',l:'Item / Service',t:'text',req:1},{k:'qty',l:'Quantity',t:'num',min:1,max:100000,def:'1',g:1}]}
+};
+Object.keys(TPL).forEach(function(k){var T=TPL[k];T.itemLbl=T.itemLbl||'Item';T.frameWord=T.frameWord||T.itemLbl;T.statuses=T.statuses||['Ordered','Ready','Delivered'];T.slip=T.slip||'Order Slip';T.tag=T.tag||T.n});
+function doneS(){var s=tpl().statuses;return s[s.length-1]}
+function defSum(T,f){return T.fields.map(function(x){return f[x.k]}).filter(Boolean).slice(0,2).join(' - ')}
+function cfgFields(){var c=db.set.config||{};return c.fields&&c.fields.length?c.fields:TPL.custom.fields}
+function fieldsCard(){var L=cfgFields(),ty={text:'text',num:'number',select:'dropdown'};return '<div class="card"><b>Order ke fields (apni marzi)</b><div class="m">Jo cheezein har order mein likhni hain</div>'+L.map(function(x,i){return '<div class="row" style="margin-top:8px"><span>'+esc(x.l)+' <span class="m">('+ty[x.t]+(x.req?', zaroori':'')+')</span></span><button class="s g" data-c="rmField('+i+')">x</button></div>'}).join('')+'<label style="display:block;margin-top:12px">Naya field</label><input id="cf1" placeholder="Naam (jaise: Size, Phone model)"><select id="cf2"><option value="text">Text</option><option value="num">Number</option><option value="select">Dropdown</option></select><input id="cf3" placeholder="Dropdown ke options, comma se (S,M,L)"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cf4" style="width:auto;margin:0"> Zaroori hai</label><button style="width:100%;margin-top:8px" data-c="addField()">Field add karein</button></div>'}
+async function saveCfg(L){var cfg=Object.assign({},db.set.config||{},{fields:L}),r=await SB.from('settings').upsert({user_id:U.id,config:cfg});if(bad(r))return false;db.set.config=cfg;return true}
+async function addField(){var l=$('cf1').value.trim(),t=$('cf2').value,o=$('cf3').value.split(',').map(function(x){return x.trim()}).filter(Boolean);if(l.length<2)return toast('Field ka naam likhein');if(t=='select'&&o.length<2)return toast('Dropdown ke kam az kam 2 options likhein');
+ var L=cfgFields().slice();if(L.length>=14)return toast('Zyada se zyada 14 fields');var x={k:'f'+Date.now().toString(36),l:l,t:t,req:$('cf4').checked?1:0};if(t=='num'){x.min=0;x.max=1000000}if(t=='select')x.o=o;L.push(x);if(await saveCfg(L)){toast('Field add ho gaya');more()}}
+async function rmField(i){var L=cfgFields().slice();if(L.length<=1)return toast('Kam az kam ek field rakhein');L.splice(i,1);if(await saveCfg(L))more()}
+function demoGo(){startDemo($('dm').value)}
+function seedAuto(t){var T=TPL[t],d=new Date().toISOString(),old=new Date(Date.now()-3*864e5).toISOString(),f0=T.fields,
+ sm=function(i){var o={};f0.forEach(function(x){o[x.k]=x.t=='select'?x.o[i%x.o.length]:x.t=='num'?String(x.def||x.min||1):x.l.split(' ')[0]+' '+(i+1)});return o},
+ items=(T.demoItems||['Item A','Item B']).map(function(n,i){return {id:'f'+i,name:n,qty:i?1:8,min:2,created_at:d}}),st=T.statuses;
+ function mkO(i,paid,tot,status,when){var rx=sm(i),s2=T.sum?T.sum(rx):defSum(T,rx);return {id:'o'+i,order_no:i,name:['Ali Raza','Sana Khan'][i-1],phone:'92300111222'+i,rx:rx,frame:items[0].name,lens:s2,coat:'',total:tot,paid:paid,due:null,note:'',status:status,created_at:when}}
+ return {frames:items,lenses:[],orders:[mkO(1,1000,3500,st[1]||st[0],d),mkO(2,2500,2500,st[st.length-1],old)],settings:[],payments:[],subscriptions:[],admins:[]}}
+
+function BT(){return (db.set&&db.set.business)||(U&&U.user_metadata&&U.user_metadata.business)||'optical'}
+function tpl(){var t=TPL[BT()]||TPL.optical;if(BT()=='custom')t=Object.assign({},t,{fields:cfgFields()});return t}
+function fieldHTML(x){var id='x_'+x.k;if(x.t=='select')return '<label>'+x.l+'</label><select id="'+id+'">'+x.o.map(function(o){return '<option>'+o+'</option>'}).join('')+'</select>';
+ return '<div><label>'+x.l+(x.u?' ('+x.u+')':'')+'</label><input id="'+id+'" inputmode="'+(x.t=='num'?'decimal':'text')+'" value="'+(x.def||'')+'"></div>'}
+function fieldsHTML(T){var out='',g='';T.fields.forEach(function(x){if(x.sech){if(g){out+='<div class="grid">'+g+'</div>';g=''}out+='<div style="margin:12px 0 2px"><b>'+x.sech+'</b></div>'}if(x.g){g+=fieldHTML(x)}else{if(g){out+='<div class="grid">'+g+'</div>';g=''}out+=fieldHTML(x)}});if(g)out+='<div class="grid">'+g+'</div>';return out}
+function readF(T){var f={};for(var i=0;i<T.fields.length;i++){var x=T.fields[i],v=$('x_'+x.k).value.trim(),id='x_'+x.k;
+  if(x.req&&v==='')return {e:[x.l+' zaroori hai',id]};
+  if(x.t=='num'&&v!==''){if(!/^\d+(\.\d+)?$/.test(v))return {e:[x.l+' sirf number hona chahiye',id]};var n=Number(v);if((x.min!=null&&n<x.min)||(x.max!=null&&n>x.max))return {e:[x.l+' '+x.min+' se '+x.max+' ke darmiyan hona chahiye',id]}}
+  f[x.k]=v}return {f:f}}
+function fieldRows(o){var T=tpl(),f=o.rx||{};return T.fields.filter(function(x){return f[x.k]!==undefined&&f[x.k]!==''}).map(function(x){return [x.l,f[x.k]+(x.u&&x.t=='num'?' '+x.u:'')]})}
+function newOrderG(eid){var T=tpl(),E=eid?db.orders.find(function(x){return x.id==eid}):null;editId=E?E.id:null;
+ var fo=db.frames.map(function(f){return '<option value="'+f.id+'">'+esc(f.name)+' ('+f.qty+')</option>'}).join('');
+ sheet('<h3>'+(E?'Order edit karein':'Naya order')+'</h3><label>Naam</label><input id="n"><label>WhatsApp number (923001234567)</label><input id="p" inputmode="tel" data-i="fillG()"><div id="hist" class="m"></div>'
+ +fieldsHTML(T)
+ +'<div id="stk"><label>'+T.itemLbl+' (stock se)</label><select id="fs"><option value="">-- Stock se nahi --</option>'+fo+'</select></div><input id="fn" placeholder="'+T.itemLbl+' ka naam (agar stock se nahi)">'
+ +'<div class="grid"><div><label>Kul price</label><input id="tt" inputmode="numeric"></div><div><label>Advance</label><input id="pd" inputmode="numeric"></div></div><label>Delivery date</label><input id="dd" type="date"><label>Note</label><input id="nt">'
+ +'<div class="bar"><button class="g" data-c="close_()">Cancel</button><button data-c="saveG()">'+(E?'Update karein':'Save order')+'</button></div>');
+ if(E){$('stk').style.display='none';$('n').value=E.name;$('p').value=E.phone;T.fields.forEach(function(x){$('x_'+x.k).value=(E.rx||{})[x.k]||''});$('fn').value=E.frame||'';$('tt').value=E.total;$('pd').value=E.paid;$('dd').value=E.due||'';$('nt').value=E.note||''}}
+function fillG(){var T=tpl(),p=fixPhone($('p').value),h=db.orders.filter(function(o){return o.phone==p}).sort(function(a,b){return b.ts-a.ts})[0];
+ $('hist').innerHTML=h?'Purana customer: '+esc(h.name)+(T.reuse?' <button class="s g" data-c="useG(\''+h.id+'\')">Purana naap lagayein</button>':''):''}
+function useG(id){var o=db.orders.find(function(x){return x.id==id});$('n').value=o.name;tpl().fields.forEach(function(x){if(x.keep&&o.rx&&o.rx[x.k]!==undefined)$('x_'+x.k).value=o.rx[x.k]})}
+async function saveG(){var T=tpl(),n=$('n').value.trim(),p=fixPhone($('p').value.trim()),rd=readF(T),tt=N($('tt').value),pd=N($('pd').value),due=$('dd').value;
+ Array.prototype.forEach.call(document.querySelectorAll('.bad'),function(x){x.classList.remove('bad')});
+ if(n.length<2)return failF('Customer ka naam likhein','n');
+ if(!/^\d{10,15}$/.test(p))return failF('WhatsApp number sahi nahi. Country code ke saath likhein (jaise 923001234567)','p');
+ if(rd.e)return failF(rd.e[0],rd.e[1]);
+ if(tt<=0)return failF('Kul price likhein','tt');if(pd<0)return failF('Advance minus nahi ho sakta','pd');if(pd>tt)return failF('Advance kul price se zyada nahi ho sakta','pd');
+ if(!editId&&due&&due<iso())return failF('Delivery date guzri hui tareekh nahi ho sakti','dd');
+ var f=rd.f,sum=T.sum?T.sum(f):defSum(T,f),dq=T.decQty?Math.max(1,Number(f.qty)||1):1;
+ if(BT()=='tailor'&&!T.fields.some(function(x){return x.keep&&f[x.k]!==''})&&!confirm('Koi naap nahi likha. Phir bhi save karein?'))return;
+ if(editId){var eo=db.orders.find(function(x){return x.id==editId}),ur={name:n,phone:p,rx:f,frame:$('fn').value.trim(),lens:sum,total:tt,paid:pd,due:due||null,note:$('nt').value.trim()};
+  var ru=await SB.from('orders').update(ur).eq('id',editId);if(bad(ru))return;Object.assign(eo,ur);var id2=editId;closeSoft();toast('Order update ho gaya');render();detail(id2);return}
+ var it=db.frames.find(function(x){return x.id==$('fs').value});if(it&&N(it.qty)<dq)return toast('Is item ka stock kam hai (sirf '+it.qty+' bacha)');
+ if(plan()=='none'){closeSoft();toast('Plan chalu nahi. Naya order ke liye plan lein',4000);return plans()}
+ var row={name:n,phone:p,rx:f,frame:it?it.name:$('fn').value.trim(),lens:sum,coat:'',total:tt,paid:pd,due:due||null,note:$('nt').value.trim(),status:T.statuses[0]};
+ var r=await SB.from('orders').insert(row).select().single();if(bad(r))return;
+ if(it){it.qty=N(it.qty)-dq;await SB.from('frames').update({qty:it.qty}).eq('id',it.id)}
+ var o=r.data;o.no=o.order_no||db.orders.length+1;o.date=iso(new Date(o.created_at));o.ts=new Date(o.created_at).getTime();db.orders.push(o);
+ closeSoft();toast('Order save ho gaya');render();detail(o.id)}
+function msgG(o,u){var T=tpl(),b=N(o.total)-N(o.paid),L=['*'+db.set.shop+'*','Order #'+o.no+' ('+o.date+')','Naam: '+o.name];
+ fieldRows(o).forEach(function(r){L.push(r[0]+': '+r[1])});if(o.frame)L.push(T.itemLbl+': '+o.frame);
+ L.push('Total: '+rs(o.total),'Advance: '+rs(o.paid),'Baqaya: '+rs(b),'Delivery: '+(o.due||'-'),'Shukriya!');return L.join('\n')+(u?'\n\nApni slip (PDF) yahan se kholein:\n'+u:'')}
+function pdfG(o){var J=window.jspdf;if(!J)return null;var T=tpl(),d=new J.jsPDF({unit:'mm',format:'a5'}),b=N(o.total)-N(o.paid),C=[15,92,110],A=[232,163,61],G=[110,125,130],K=[18,48,58];
+ d.setFillColor(C[0],C[1],C[2]);d.rect(0,0,148,34,'F');d.setFillColor(A[0],A[1],A[2]);d.rect(0,34,148,1.6,'F');
+ d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(21);d.text(db.set.shop,74,15,{align:'center'});d.setFont('helvetica','normal');d.setFontSize(10);d.text(db.set.phone?('Tel: '+db.set.phone):T.n,74,23,{align:'center'});d.setFontSize(8);d.text(T.tag,74,29,{align:'center'});
+ d.setTextColor(C[0],C[1],C[2]);d.setFont('helvetica','bold');d.setFontSize(14);d.text(T.slip,10,47);d.setFontSize(9);d.setTextColor(G[0],G[1],G[2]);d.setFont('helvetica','normal');d.text('Slip No: '+String(o.no).padStart(4,'0'),138,44,{align:'right'});d.text('Date: '+o.date,138,49,{align:'right'});
+ d.setFillColor(238,245,247);d.roundedRect(10,54,128,19,3,3,'F');d.setTextColor(G[0],G[1],G[2]);d.setFontSize(8);d.text('Customer',15,60);d.text('Mobile',85,60);d.setTextColor(K[0],K[1],K[2]);d.setFont('helvetica','bold');d.setFontSize(12);d.text(o.name,15,67);d.text(o.phone,85,67);
+ d.setTextColor(C[0],C[1],C[2]);d.setFontSize(10);d.text(T.sec||'Details',10,81);
+ var cells=fieldRows(o);if(o.frame)cells.push([T.itemLbl,o.frame]);cells.push(['Delivery',o.due||'-']);cells=cells.slice(0,14);
+ cells.forEach(function(c,i){var x=10+(i%2)*66,y=88+Math.floor(i/2)*10;d.setTextColor(G[0],G[1],G[2]);d.setFont('helvetica','normal');d.setFontSize(7.5);d.text(String(c[0]),x,y);d.setTextColor(K[0],K[1],K[2]);d.setFont('helvetica','bold');d.setFontSize(10);d.text(String(c[1]).slice(0,28),x,y+4.5)});
+ d.setFillColor(238,245,247);d.roundedRect(10,160,128,34,3,3,'F');d.setFont('helvetica','normal');d.setFontSize(10);d.setTextColor(G[0],G[1],G[2]);d.text('Total',16,168);d.text('Advance',16,175);d.setTextColor(K[0],K[1],K[2]);d.setFont('helvetica','bold');d.text(rs(o.total),132,168,{align:'right'});d.text(rs(o.paid),132,175,{align:'right'});
+ d.setFillColor(b>0?A[0]:30,b>0?A[1]:140,b>0?A[2]:80);d.roundedRect(14,179,120,11,2.5,2.5,'F');d.setTextColor(255,255,255);d.setFontSize(11);d.text(b>0?'Baqaya (Balance)':'Payment Complete',19,186.2);d.setFontSize(12);d.text(b>0?rs(b):'Paid',129,186.2,{align:'right'});
+ d.setTextColor(C[0],C[1],C[2]);d.setFont('helvetica','bold');d.setFontSize(10);d.text('Shukriya! Dobara tashreef layein.',74,205,{align:'center'});
+ if(DEMO){try{d.setGState(new d.GState({opacity:.13}))}catch(e){}d.setTextColor(200,30,30);d.setFont('helvetica','bold');d.setFontSize(70);d.text('DEMO',74,125,{align:'center',angle:35});try{d.setGState(new d.GState({opacity:1}))}catch(e){}}
+ return d}
+function seedG(t){var d=new Date().toISOString(),old=new Date(Date.now()-3*864e5).toISOString();
+ if(t=='tailor')return {frames:[{id:'f1',name:'Cotton Grey (meter)',qty:40,min:10,created_at:d},{id:'f2',name:'Wash & Wear Black',qty:6,min:10,created_at:d},{id:'f3',name:'Lawn Printed',qty:25,min:8,created_at:d}],lenses:[],
+  orders:[{id:'o1',order_no:1,name:'Bilal Ahmed',phone:'923001112222',rx:{suit:'Shalwar Kameez',qty:'2',len:'40',chest:'42',waist:'38',hip:'40',shoulder:'18',sleeve:'24',collar:'16',slen:'39',bottom:'9'},frame:'Cotton Grey (meter)',lens:'Shalwar Kameez x2',coat:'',total:4000,paid:1500,due:null,note:'',status:'Stitching',created_at:d},
+   {id:'o2',order_no:2,name:'Hamza Ali',phone:'923003334444',rx:{suit:'Waistcoat',qty:'1',len:'28',chest:'40',waist:'36',shoulder:'17'},frame:'Wash & Wear Black',lens:'Waistcoat x1',coat:'',total:3500,paid:3500,due:null,note:'',status:'Ready',created_at:old}],settings:[],payments:[],subscriptions:[],admins:[]};
+ return {frames:[{id:'f1',name:'iPhone 11 Screen',qty:3,min:2,created_at:d},{id:'f2',name:'Samsung A12 Battery',qty:1,min:2,created_at:d},{id:'f3',name:'Type-C Charging Port',qty:12,min:5,created_at:d}],lenses:[],
+  orders:[{id:'o1',order_no:1,name:'Kamran Shah',phone:'923001112222',rx:{brand:'Samsung A12',imei:'',problem:'Battery',acc:'Charger',warr:'30'},frame:'Samsung A12 Battery',lens:'Samsung A12 - Battery',coat:'',total:2500,paid:500,due:null,note:'',status:'In Repair',created_at:d},
+   {id:'o2',order_no:2,name:'Zara Noor',phone:'923003334444',rx:{brand:'iPhone 11',imei:'',problem:'Screen toot gayi',acc:'Cover',warr:'90'},frame:'iPhone 11 Screen',lens:'iPhone 11 - Screen toot gayi',coat:'',total:9000,paid:9000,due:null,note:'',status:'Ready',created_at:old}],settings:[],payments:[],subscriptions:[],admins:[]}}
 /* ---------- login ---------- */
 var DEMO=false,REAL=null;
 var mode='login',recovering=/type=recovery/.test(location.hash);
 if(/error_description=/.test(location.hash)){history.replaceState(null,'',location.pathname);setTimeout(function(){toast('Reset link purana ya galat hai. Dobara try karein')},600)}
 function authUI(m){if(m)mode=m;if(mode=='forgot')return forgotUI();var reg=mode=='reg';$('nav').innerHTML='';$('sn').textContent='Optical Shop Manager';$('today').textContent=reg?'Naya account banayein':'Login';
- $('v').innerHTML='<div class="brand"><div class="lg">'+LOGO+'</div><h2>'+(reg?'Dukaan ka account banayein':'Khush aamdeed')+'</h2><p class="m">Optical shop ka poora hisaab, ek jagah</p></div><div class="card">'+(reg?'<label>Shop ka naam (zaroori)</label><input id="sh1" placeholder="Jaise: Noor Opticals">':'')+'<label>Email</label><input id="em" type="email" autocomplete="email"><label>Password (kam az kam 6 harf)</label><input id="pw" type="password" autocomplete="'+(reg?'new-password':'current-password')+'"><div class="bar"><button data-c="'+(reg?'signup()':'login()')+'">'+(reg?'Account banayein':'Login')+'</button></div><div class="bar"><button class="g" data-c="authUI(\''+(reg?'login':'reg')+'\')">'+(reg?'Pehle se account hai? Login':'Naya account banayein')+'</button></div>'+(reg?'':'<div class="bar"><button class="g" data-c="authUI(\'forgot\')">Password bhool gaye?</button></div><div class="bar"><button data-c="startDemo()" style="background:var(--acc);color:#1d1306">Pehle Demo dekhein (data save nahi hota)</button></div>')+'</div>'}
+ $('v').innerHTML='<div class="brand"><div class="lg">'+LOGO+'</div><h2>'+(reg?'Dukaan ka account banayein':'Khush aamdeed')+'</h2><p class="m">Dukaan ka poora hisaab, ek jagah</p></div><div class="card">'+(reg?'<label>Aap ka business</label><select id="bz">'+Object.keys(TPL).map(function(k){return '<option value="'+k+'">'+TPL[k].n+'</option>'}).join('')+'<option value="affiliate">Affiliate marketer (commission kamayein)</option></select><label>Shop ya aap ka naam (zaroori)</label><input id="sh1" placeholder="Jaise: Noor Traders">':'')+'<label>Email</label><input id="em" type="email" autocomplete="email"><label>Password (kam az kam 6 harf)</label><input id="pw" type="password" autocomplete="'+(reg?'new-password':'current-password')+'"><div class="bar"><button data-c="'+(reg?'signup()':'login()')+'">'+(reg?'Account banayein':'Login')+'</button></div><div class="bar"><button class="g" data-c="authUI(\''+(reg?'login':'reg')+'\')">'+(reg?'Pehle se account hai? Login':'Naya account banayein')+'</button></div>'+(reg?'':'<div class="bar"><button class="g" data-c="authUI(\'forgot\')">Password bhool gaye?</button></div><label>Pehle demo dekhein (data save nahi hota)</label><select id="dm">'+Object.keys(TPL).map(function(k){return '<option value="'+k+'">'+TPL[k].n+'</option>'}).join('')+'</select><div class="bar"><button data-c="demoGo()" style="background:var(--acc);color:#1d1306">Demo dekhein</button></div>')+'</div>'}
 function forgotUI(){$('nav').innerHTML='';$('sn').textContent='Optical Shop Manager';$('today').textContent='Password reset';
  $('v').innerHTML='<div class="brand"><div class="lg">'+LOGO+'</div><h2>Password bhool gaye?</h2><p class="m">Apni email likhein, reset ka link bhej diya jayega</p></div><div class="card"><label>Email</label><input id="em" type="email" autocomplete="email"><div class="bar"><button data-c="sendReset()">Reset link bhejein</button></div><div class="bar"><button class="g" data-c="authUI(\'login\')">Wapas Login</button></div></div>'}
 async function sendReset(){var e=$('em').value.trim();if(!e)return toast('Email likhein');var r=await SB.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});if(bad(r))return;toast('Link bhej diya gaya hai. Inbox aur Spam dono dekhein');authUI('login')}
@@ -82,14 +192,14 @@ async function setPw(){var a=$('np').value,b=$('np2').value;if(a.length<6)return
  var r=await SB.auth.updateUser({password:a});if(bad(r))return;recovering=false;history.replaceState(null,'',location.pathname);toast('Naya password lag gaya');boot()}
 async function login(){var r=await SB.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(bad(r))return;boot()}
 async function signup(){var shop=$('sh1').value.trim();if(!shop)return toast('Shop ka naam likhna zaroori hai');
- var r=await SB.auth.signUp({email:$('em').value.trim(),password:$('pw').value,options:{data:{shop:shop}}});if(bad(r))return;
+ var r=await SB.auth.signUp({email:$('em').value.trim(),password:$('pw').value,options:{data:{shop:shop,business:$('bz').value,ref:getRef()}}});if(bad(r))return;
  if(r.data.session)boot();else{toast('Email check karein, confirm link dabayein, phir Login karein');authUI('login')}}
-async function logout(){if(DEMO){DEMO=false;SB=REAL}else await SB.auth.signOut();U=null;db.orders=[];db.frames=[];db.lenses=[];db.set={shop:'My Optical Shop',phone:'',currency:'Rs'};tab='home';authUI()}
+async function logout(){if(DEMO){DEMO=false;SB=REAL}else await SB.auth.signOut();U=null;AFF={row:null,coms:[],refs:[]};db.orders=[];db.frames=[];db.lenses=[];db.set={shop:'My Optical Shop',phone:'',currency:'Rs'};tab='home';authUI()}
 async function boot(){var s=await SB.auth.getSession();if(recovering&&s.data.session)return recoveryUI();recovering=false;if(!s.data.session)return authUI();U=s.data.session.user;await load();render()}
 async function load(){var r=await Promise.all([SB.from('orders').select('*').order('created_at'),SB.from('frames').select('*').order('created_at'),SB.from('lenses').select('*').order('created_at'),SB.from('settings').select('*').maybeSingle()]);
  if(bad(r[0])||bad(r[1])||bad(r[2]))return;
  db.orders=r[0].data.map(function(o,i){o.no=o.order_no||i+1;o.date=iso(new Date(o.created_at));o.ts=new Date(o.created_at).getTime();o.rx=o.rx||{R:{},L:{}};return o});
- db.frames=r[1].data;db.lenses=r[2].data;if(r[3].data)db.set=Object.assign(db.set,r[3].data);else{var sh=(U.user_metadata&&U.user_metadata.shop)||db.set.shop;db.set.shop=sh;await SB.from('settings').upsert({user_id:U.id,shop:sh,phone:'',currency:'Rs'})}await loadSub()}
+ db.frames=r[1].data;db.lenses=r[2].data;if(r[3].data)db.set=Object.assign(db.set,r[3].data);else{var sh=(U.user_metadata&&U.user_metadata.shop)||db.set.shop,bz=(U.user_metadata&&U.user_metadata.business)||'optical';db.set.shop=sh;db.set.business=bz;await SB.from('settings').upsert({user_id:U.id,shop:sh,phone:'',currency:'Rs',business:bz})}if(BT()=='affiliate')await affLoad();else{var rf=U.user_metadata&&U.user_metadata.ref;if(rf&&!DEMO)Promise.resolve(SB.rpc('claim_referral',{c:rf})).catch(function(){});await loadSub()}}
 /* ---------- app ---------- */
 var IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',orders:'<path d="M9 4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1H9zM9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M9 12h6M9 16h4"/>',stock:'<path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',more:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'};
 var tabs=[['home','Dashboard'],['orders','Orders'],['stock','Stock'],['more','Settings']];
@@ -100,24 +210,24 @@ window.addEventListener('popstate',function(){if(sheetDepth){sheetDepth=false;ed
 function lowF(){return db.frames.filter(function(f){return N(f.qty)<=N(f.min)})}
 function lowL(){return db.lenses.filter(function(l){return N(l.qty)<=N(l.min)})}
 function lname(l){return l.type+' '+fmtPow(l.sph)+(N(l.cyl)?' / '+fmtPow(l.cyl):'')}
-function render(){nav();$('sn').textContent=db.set.shop;$('today').textContent=new Date().toDateString();if(plan()=='none'&&tab!='more')return lock();({home:home,orders:orders,stock:stock,more:more})[tab]()}
+function render(){if(BT()=='affiliate')return affRender();nav();$('sn').textContent=db.set.shop;$('today').textContent=new Date().toDateString();if(plan()=='none'&&tab!='more')return lock();({home:home,orders:orders,stock:stock,more:more})[tab]()}
 function home(){var td=iso(),mo=td.slice(0,7),O=db.orders,tS=0,mS=0,bal=0,ph={},tc=0;
  O.forEach(function(o){if(o.date==td){tS+=N(o.total);tc++}if(o.date.slice(0,7)==mo)mS+=N(o.total);bal+=N(o.total)-N(o.paid);ph[o.phone]=1});
- var lf=lowF(),ll=lowL(),nl=lf.length+ll.length,pend=O.filter(function(o){return o.status!='Delivered'});
+ var lf=lowF(),ll=lowL(),nl=lf.length+ll.length,pend=O.filter(function(o){return o.status!=doneS()});
  $('v').innerHTML='<div class="hero"><svg class="hg" viewBox="0 0 48 24"><circle cx="12" cy="12" r="9"/><circle cx="36" cy="12" r="9"/><path d="M21 11q3-3 6 0"/></svg><div class="hl">Aaj ki sale</div><div class="hn">'+rs(tS)+'</div><div class="hr"><div><b>'+tc+'</b><span>aaj ke customer</span></div><div><b>'+pend.length+'</b><span>pending orders</span></div></div></div>'
  +'<div class="grid"><div class="card stat"><span>Is mahine ki sale</span><b>'+rs(mS)+'</b></div><div class="card stat"><span>Baqaya (udhaar)</span><b class="'+(bal>0?'neg':'')+'">'+rs(bal)+'</b></div><div class="card stat"><span>Kul customers</span><b>'+Object.keys(ph).length+'</b></div><div class="card stat"><span>Low stock items</span><b class="'+(nl?'neg':'')+'">'+nl+'</b></div></div>'
- +(nl?'<div class="card warn"><b>Low stock alert</b>'+lf.map(function(f){return '<div>Frame: '+esc(f.name)+' ('+f.qty+' bacha)</div>'}).join('')+ll.map(function(l){return '<div>Lens: '+esc(lname(l))+' ('+l.qty+' jori bachi)</div>'}).join('')+'</div>':'<div class="card m">Stock theek hai. Koi low alert nahi.</div>')
+ +(nl?'<div class="card warn"><b>Low stock alert</b>'+lf.map(function(f){return '<div>'+tpl().frameWord+': '+esc(f.name)+' ('+f.qty+' bacha)</div>'}).join('')+ll.map(function(l){return '<div>Lens: '+esc(lname(l))+' ('+l.qty+' jori bachi)</div>'}).join('')+'</div>':'<div class="card m">Stock theek hai. Koi low alert nahi.</div>')
  +planBar()+'<button class="fab" data-c="newOrder()">+ Naya order</button>'}
 function orders(){$('v').innerHTML='<div class="row"><input placeholder="Naam ya number se dhundein" value="'+esc(q)+'" data-i="qo(this.value)"></div><div id="ol"></div><button class="fab" data-c="newOrder()">+ Naya order</button>';orders2()}
 function qo(v){q=v;orders2()}function qs(v){q=v;st2()}function sg(v){seg=v;render()}
 function orders2(){var s=q.toLowerCase(),L=db.orders.filter(function(o){return !s||(o.name+o.phone).toLowerCase().indexOf(s)>-1}).sort(function(a,b){return b.ts-a.ts});
- $('ol').innerHTML=L.map(function(o){var b=N(o.total)-N(o.paid);return '<div class="card" data-c="detail(\''+o.id+'\')"><div class="row"><span class="row" style="justify-content:flex-start"><i class="av">'+esc(o.name.trim().charAt(0).toUpperCase())+'</i><b>'+esc(o.name)+'</b></span><span class="tag st'+o.status+'">'+o.status+'</span></div><div class="m">#'+o.no+' | '+esc(o.phone)+' | '+o.date+'</div><div class="row"><span>'+rs(o.total)+'</span><span style="color:'+(b>0?'var(--bad)':'var(--ok)')+'">'+(b>0?'Baqaya '+rs(b):'Paid')+'</span></div></div>'}).join('')||'<p class="m">Koi order nahi mila.</p>'}
+ $('ol').innerHTML=L.map(function(o){var b=N(o.total)-N(o.paid);return '<div class="card" data-c="detail(\''+o.id+'\')"><div class="row"><span class="row" style="justify-content:flex-start"><i class="av">'+esc(o.name.trim().charAt(0).toUpperCase())+'</i><b>'+esc(o.name)+'</b></span><span class="tag st'+o.status.replace(/\W/g,'')+'">'+o.status+'</span></div><div class="m">#'+o.no+' | '+esc(o.phone)+' | '+o.date+'</div>'+(BT()!='optical'&&o.lens?'<div class="m">'+esc(o.lens)+'</div>':'')+'<div class="row"><span>'+rs(o.total)+'</span><span style="color:'+(b>0?'var(--bad)':'var(--ok)')+'">'+(b>0?'Baqaya '+rs(b):'Paid')+'</span></div></div>'}).join('')||'<p class="m">Koi order nahi mila.</p>'}
 function sheet(h){if(!sheetDepth){history.pushState({s:1},'');sheetDepth=true}$('sh').innerHTML='<div class="sheet"><div>'+h+'</div></div>'}
 function close_(){editId=null;if(sheetDepth)history.back();else $('sh').innerHTML=''}
 function closeSoft(){editId=null;$('sh').innerHTML=''}
 function rxrow(e){return '<tr><td><b>'+e+'</b></td>'+['sph','cyl','axis','add'].map(function(k){return '<td><input id="'+e+k+'" inputmode="'+(k=='sph'||k=='cyl'?'text':'decimal')+'"'+(k=='axis'?'':' data-h="fmtF(\''+e+k+'\')"')+'></td>'}).join('')+'</tr>'}
 var editId=null;
-function newOrder(eid){var E=eid?db.orders.find(function(x){return x.id==eid}):null;editId=E?E.id:null;var fo=db.frames.map(function(f){return '<option value="'+f.id+'">'+esc(f.name)+' ('+f.qty+')</option>'}).join(''),lo=db.lenses.map(function(l){return '<option value="'+l.id+'">'+esc(lname(l))+' ('+l.qty+')</option>'}).join('');
+function newOrder(eid){if(BT()!='optical')return newOrderG(eid);var E=eid?db.orders.find(function(x){return x.id==eid}):null;editId=E?E.id:null;var fo=db.frames.map(function(f){return '<option value="'+f.id+'">'+esc(f.name)+' ('+f.qty+')</option>'}).join(''),lo=db.lenses.map(function(l){return '<option value="'+l.id+'">'+esc(lname(l))+' ('+l.qty+')</option>'}).join('');
  sheet('<h3>'+(E?'Order edit karein':'Naya order')+'</h3><label>Naam</label><input id="n"><label>WhatsApp number (923001234567)</label><input id="p" inputmode="tel" data-i="fill()"><div id="hist" class="m"></div>'
  +'<label>Aankh ka number</label><table><tr><th></th><th>SPH</th><th>CYL</th><th>AXIS</th><th>ADD</th></tr>'+rxrow('R')+rxrow('L')+'</table>'
  +'<div id="stk"><label>Frame (stock se)</label><select id="fs"><option value="">-- Stock se nahi / apna --</option>'+fo+'</select><input id="fn" placeholder="Frame ka naam (agar stock se nahi)">'
@@ -169,7 +279,12 @@ async function saveO(){var n=$('n').value.trim(),p=$('p').value.trim().replace(/
  if(l){l.qty=N(l.qty)-1;await SB.from('lenses').update({qty:l.qty}).eq('id',l.id)}
  var o=r.data;o.no=o.order_no||db.orders.length+1;o.date=iso(new Date(o.created_at));o.ts=new Date(o.created_at).getTime();db.orders.push(o);
  closeSoft();toast('Order save ho gaya');render();detail(o.id)}
-function detail(id){var o=db.orders.find(function(x){return x.id==id}),b=N(o.total)-N(o.paid);
+function detailG(o){var id=o.id,T=tpl(),b=N(o.total)-N(o.paid),rows=fieldRows(o);if(o.frame)rows.push([T.itemLbl,o.frame]);rows.push(['Delivery',o.due||'-']);
+ sheet('<div class="row"><h3>#'+o.no+' '+esc(o.name)+'</h3><button class="g s" data-c="close_()">Band</button></div><div class="card"><div>'+esc(o.phone)+' | '+o.date+'</div><div class="grid" style="margin-top:10px">'+rows.map(function(r){return '<div><div class="m">'+esc(r[0])+'</div><b>'+esc(r[1])+'</b></div>'}).join('')+'</div>'+(o.note?'<p class="m">'+esc(o.note)+'</p>':'')+'<p><b>Total '+rs(o.total)+' | Advance '+rs(o.paid)+' | Baqaya '+rs(b)+'</b></p></div>'
+ +'<label>Status</label><select data-h="stat(\''+id+'\',this.value)">'+T.statuses.map(function(s){return '<option'+(s==o.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select>'
+ +(b>0?'<div class="row"><input id="rp" inputmode="numeric" placeholder="Payment mili"><button data-c="pay(\''+id+'\')">Add</button></div>':'')
+ +'<div class="bar"><button class="g" data-c="newOrder(\''+id+'\')">Order edit karein</button></div><div class="bar"><button data-c="sendWA(\''+id+'\')">WhatsApp par slip bhejein</button></div><div class="bar"><button class="g" data-c="dl(\''+id+'\')">PDF Download</button><button class="g" data-c="share(\''+id+'\')">PDF file share</button></div><div class="bar"><button class="d" data-c="del(\''+id+'\')">Delete</button></div>')}
+function detail(id){var o=db.orders.find(function(x){return x.id==id}),b=N(o.total)-N(o.paid);if(BT()!='optical')return detailG(o);
  sheet('<div class="row"><h3>#'+o.no+' '+esc(o.name)+'</h3><button class="g s" data-c="close_()">Band</button></div><div class="card"><div>'+esc(o.phone)+' | '+o.date+'</div><table><tr><th></th><th>SPH</th><th>CYL</th><th>AXIS</th><th>ADD</th></tr>'
  +['R','L'].map(function(e){return '<tr><td><b>'+e+'</b></td>'+['sph','cyl','axis','add'].map(function(k){return '<td>'+esc((o.rx[e]||{})[k]||'-')+'</td>'}).join('')+'</tr>'}).join('')+'</table>'
  +'<p>Frame: '+esc(o.frame||'-')+'<br>Lens: '+esc(o.lens)+' '+esc(o.coat)+'<br>Delivery: '+(o.due||'-')+'<br>'+esc(o.note)+'</p><b>Total '+rs(o.total)+' | Advance '+rs(o.paid)+' | Baqaya '+rs(b)+'</b></div>'
@@ -179,9 +294,9 @@ function detail(id){var o=db.orders.find(function(x){return x.id==id}),b=N(o.tot
 async function stat(id,s){var r=await SB.from('orders').update({status:s}).eq('id',id);if(bad(r))return;db.orders.find(function(x){return x.id==id}).status=s;toast(s);render()}
 async function pay(id){var v=N($('rp').value);if(v<=0)return toast('Sahi raqam likhein');var o=db.orders.find(function(x){return x.id==id}),n=N(o.paid)+v;if(n>N(o.total))return toast('Payment baqaya se zyada nahi ho sakti',4000);var r=await SB.from('orders').update({paid:n}).eq('id',id);if(bad(r))return;o.paid=n;render();detail(id)}
 async function del(id){if(!confirm('Order delete karein?'))return;var r=await SB.from('orders').delete().eq('id',id);if(bad(r))return;db.orders=db.orders.filter(function(x){return x.id!=id});close_();render()}
-function msg(o,u){var b=N(o.total)-N(o.paid),r=function(e){var x=o.rx[e]||{};return e+': SPH '+(x.sph||'-')+' CYL '+(x.cyl||'-')+' AXIS '+(x.axis||'-')+(x.add?' ADD '+x.add:'')};
+function msg(o,u){if(BT()!='optical')return msgG(o,u);var b=N(o.total)-N(o.paid),r=function(e){var x=o.rx[e]||{};return e+': SPH '+(x.sph||'-')+' CYL '+(x.cyl||'-')+' AXIS '+(x.axis||'-')+(x.add?' ADD '+x.add:'')};
  return '*'+db.set.shop+'*\nOrder #'+o.no+' ('+o.date+')\nNaam: '+o.name+'\n'+r('R')+'\n'+r('L')+'\nFrame: '+(o.frame||'-')+'\nLens: '+o.lens+' '+(o.coat||'')+'\nTotal: '+rs(o.total)+'\nAdvance: '+rs(o.paid)+'\nBaqaya: '+rs(b)+'\nDelivery: '+(o.due||'-')+'\nShukriya!'+(u?'\n\nApni slip (PDF) yahan se kholein:\n'+u:'')}
-function pdf2(o){var J=window.jspdf;if(!J)return null;var d=new J.jsPDF({unit:'mm',format:'a5'}),b=N(o.total)-N(o.paid),T=[15,92,110],A=[232,163,61],G=[110,125,130],K=[18,48,58];
+function pdf2(o){if(BT()!='optical')return pdfG(o);var J=window.jspdf;if(!J)return null;var d=new J.jsPDF({unit:'mm',format:'a5'}),b=N(o.total)-N(o.paid),T=[15,92,110],A=[232,163,61],G=[110,125,130],K=[18,48,58];
  d.setFillColor(T[0],T[1],T[2]);d.rect(0,0,148,34,'F');d.setFillColor(A[0],A[1],A[2]);d.rect(0,34,148,1.6,'F');
  d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(21);d.text(db.set.shop,74,15,{align:'center'});d.setFont('helvetica','normal');d.setFontSize(10);d.text(db.set.phone?('Tel: '+db.set.phone):'Eye Care & Optical',74,23,{align:'center'});d.setFontSize(8);d.text('Eyeglasses | Lenses | Eye Testing',74,29,{align:'center'});
  d.setTextColor(T[0],T[1],T[2]);d.setFont('helvetica','bold');d.setFontSize(14);d.text('Order Slip',10,47);d.setFontSize(9);d.setTextColor(G[0],G[1],G[2]);d.setFont('helvetica','normal');d.text('Slip No: '+String(o.no).padStart(4,'0'),138,44,{align:'right'});d.text('Date: '+o.date,138,49,{align:'right'});
@@ -213,7 +328,7 @@ function stock(){$('v').innerHTML='<div class="bar"><button class="'+(seg=='fram
  +'<div class="card">'+(seg=='frames'?'<input id="a1" placeholder="Frame naam/model"><div class="grid"><input id="a2" inputmode="numeric" placeholder="Quantity"><input id="a3" inputmode="numeric" placeholder="Low alert (2)"></div>'
  :'<select id="a1"><option>Single Vision</option><option>Bifocal</option><option>Progressive</option><option>Blue Cut</option><option>Photochromic</option></select><div class="grid"><input id="s1" inputmode="decimal" placeholder="SPH (-2.00)"><input id="s2" inputmode="decimal" placeholder="CYL (-0.50)"><input id="a2" inputmode="numeric" placeholder="Jori quantity"><input id="a3" inputmode="numeric" placeholder="Low alert (2)"></div>')
  +'<button style="width:100%" data-c="addS()">Stock add karein</button></div>'
- +(seg=='lenses'?'<input placeholder="SPH se dhundein (jaise -2)" data-i="qs(this.value)">':'')+'<div id="sl"></div>';st2()}
+ +(seg=='lenses'?'<input placeholder="SPH se dhundein (jaise -2)" data-i="qs(this.value)">':'')+'<div id="sl"></div>';if(BT()!='optical'){seg='frames';$('v').firstChild.style.display='none';$('a1').placeholder=tpl().itemLbl+' ka naam / model'}st2()}
 function st2(){var list=seg=='frames'?db.frames:db.lenses.slice().sort(function(a,b){return N(a.sph)-N(b.sph)||N(a.cyl)-N(b.cyl)});
  if(seg=='lenses'&&q)list=list.filter(function(l){return String(l.sph).indexOf(q)>-1});
  $('sl').innerHTML=list.map(function(x){var lo=N(x.qty)<=N(x.min);return '<div class="card row"><div><b>'+esc(seg=='frames'?x.name:lname(x))+'</b><br><span class="tag '+(lo?'low':'')+'">'+(lo?'LOW: ':'Stock: ')+x.qty+'</span> <span class="m">alert '+x.min+'</span></div><div class="row"><button class="s" data-c="adj(\''+x.id+'\',-1)">-</button><button class="s" data-c="adj(\''+x.id+'\',1)">+</button><button class="s g" data-c="rm(\''+x.id+'\')">x</button></div></div>'}).join('')||'<p class="m">Abhi koi stock nahi.</p>'}
@@ -228,7 +343,7 @@ async function adj(id,n){var t=db.frames.some(function(z){return z.id==id})?'fra
 async function rm(id){if(!confirm('Hata dein?'))return;var t=db.frames.some(function(z){return z.id==id})?'frames':'lenses',r=await SB.from(t).delete().eq('id',id);if(bad(r))return;db[t]=db[t].filter(function(z){return z.id!=id});st2()}
 /* ---------- settings ---------- */
 function more(){$('v').innerHTML='<div class="card"><b>Shop details (slip par aayengi)</b><input id="sp" placeholder="Shop ka naam" value="'+esc(db.set.shop)+'"><input id="sq" placeholder="Shop ka number" value="'+esc(db.set.phone)+'"><input id="sc" placeholder="Currency (Rs, $, AED...)" value="'+esc(db.set.currency)+'"><button data-c="setS()">Save</button></div>'
- +planCard()+'<div class="card"><div class="m">Login: '+esc(U&&U.email)+'</div><p class="m">Aap ka data online mehfooz hai, kisi bhi phone par login karke khul jata hai.</p><button class="g" data-c="logout()">Logout</button></div>'}
+ +(BT()=='custom'?fieldsCard():'')+planCard()+'<div class="card"><div class="m">Login: '+esc(U&&U.email)+'</div><p class="m">Aap ka data online mehfooz hai, kisi bhi phone par login karke khul jata hai.</p><button class="g" data-c="logout()">Logout</button></div>'}
 async function setS(){var s={user_id:U.id,shop:$('sp').value||'My Optical Shop',phone:$('sq').value,currency:$('sc').value||'Rs'},r=await SB.from('settings').upsert(s);if(bad(r))return;db.set=Object.assign(db.set,s);toast('Save ho gaya');render()}
 /* ---------- plan aur payment ---------- */
 var pk=function(x){return 'Rs '+N(x).toLocaleString('en-US')};
@@ -242,7 +357,7 @@ function planBar(){var p=plan();if(p=='admin')return '';
  if(p=='demo')return '<div class="card warn row"><div><b>Demo mode</b><div class="m">Yahan ka data save nahi hota. Sab kuch aazma kar dekhein.</div></div><button class="s" data-c="demoBuy()">Asli account</button></div>';
  if(p=='none')return '<div class="card warn row"><div><b>Plan chalu nahi</b><div class="m">Naya order banane ke liye plan lein</div></div><button class="s" data-c="plans()">Plan lein</button></div>';
  var d=daysLeft(new Date(db.sub.expires_at));return d<=7?'<div class="card warn row"><b>'+PLANS[p].n+' plan '+d+' din mein khatam</b><button class="s" data-c="plans()">Renew</button></div>':''}
-function planCard(){return '<div class="card"><div class="row"><div><div class="m">Aap ka plan</div><b>'+planLabel()+'</b></div><button class="s" data-c="plans()">Plan / Payment</button></div>'+(db.isAdmin?'<div class="bar"><button class="g" data-c="admin()">Admin: payment requests</button></div>':'')+'</div>'}
+function planCard(){return '<div class="card"><div class="row"><div><div class="m">Aap ka plan</div><b>'+planLabel()+'</b></div><button class="s" data-c="plans()">Plan / Payment</button></div>'+(db.isAdmin?'<div class="bar"><button class="g" data-c="admin()">Admin: payment requests</button><button class="g" data-c="adminUsers()">Admin: users</button><button class="g" data-c="adminAff()">Admin: affiliates</button></div>':'')+'</div>'}
 async function plans(){if(DEMO)return demoBuy();await loadSub();var p=plan(),h=await SB.from('payments').select('*').order('created_at',{ascending:false}).limit(5),
  cur=planLabel();
  sheet('<div class="row"><h3>Plan aur payment</h3><button class="g s" data-c="close_()">Band</button></div><div class="card"><div class="m">Mojooda plan</div><b>'+cur+'</b></div>'
@@ -250,8 +365,8 @@ async function plans(){if(DEMO)return demoBuy();await loadSub();var p=plan(),h=a
  +'<div class="card"><label>Plan chunein</label><select id="pl" data-h="calc()">'+Object.keys(PLANS).map(function(k){return '<option value="'+k+'">'+PLANS[k].n+'</option>'}).join('')+'</select>'
  +'<label>Kitne mahine</label><select id="du" data-h="calc()">'+DUR.map(function(d,i){return '<option value="'+i+'">'+d[2]+'</option>'}).join('')+'</select>'
  +'<div class="hn" id="amt" style="color:var(--pri);font-size:26px;margin:8px 0"></div>'
- +'<div class="m">Ye raqam is number par bhejein (Easypaisa):<br><b style="font-size:17px">'+esc(PAY.ep)+'</b>'+(PAY.jc?'<br>JazzCash: <b>'+esc(PAY.jc)+'</b>':'')+(PAY.name?'<br>Account naam: '+esc(PAY.name):'')+'</div>'
- +'<label>Kahan se bheja</label><select id="mt"><option>Easypaisa</option><option>JazzCash</option><option>Bank</option></select><label>Transaction ID (TID)</label><input id="tx" placeholder="Payment ka transaction ID">'
+ +'<div class="m">'+payInfo()+'</div>'
+ +'<label>Kahan se bheja</label><select id="mt">'+payMethods().map(function(x){return '<option>'+x+'</option>'}).join('')+'</select><label>Transaction ID (TID)</label><input id="tx" placeholder="Payment ka transaction ID">'
  +'<button style="width:100%" data-c="payReq()">Payment request bhejein</button><p class="m">Payment check hote hi plan chalu ho jata hai (aam tor par kuch ghanton mein).</p></div>'
  +((h.data||[]).length?'<div class="card"><b>Meri requests</b>'+h.data.map(function(x){return '<div class="row m"><span>'+PLANS[x.plan].n+' | '+pk(x.amount)+' | '+new Date(x.created_at).toLocaleDateString()+'</span><span class="tag '+(x.status=='approved'?'stDelivered':x.status=='rejected'?'low':'stOrdered')+'">'+x.status+'</span></div>'}).join('')+'</div>':''));calc()}
 function calc(){var pl=$('pl').value,d=DUR[N($('du').value)];$('amt').textContent=pk(PLANS[pl].p*d[1])}
@@ -262,6 +377,10 @@ async function admin(){var r=await SB.rpc('admin_payments');if(bad(r))return;
  +(p.status=='pending'?'<div class="bar"><button data-c="appr(\''+p.id+'\')">Approve</button><button class="d" data-c="rej(\''+p.id+'\')">Reject</button></div>':'')+'</div>'}).join('')||'<p class="m">Koi request nahi.</p>')}
 async function appr(id){var r=await SB.rpc('approve_payment',{pid:id});if(bad(r))return;toast('Approve ho gaya');admin()}
 async function rej(id){var r=await SB.rpc('reject_payment',{pid:id});if(bad(r))return;toast('Reject ho gaya');admin()}
+async function adminUsers(){var r=await SB.rpc('admin_users');if(bad(r))return;var L=r.data||[],fd=function(x){return x?new Date(x).toLocaleString():'kabhi nahi'},
+ paid=L.filter(function(u){return u.plan!='none'}).length,act=L.filter(function(u){return u.orders>0}).length,lg=L.filter(function(u){return u.last_sign_in_at}).length;
+ sheet('<div class="row"><h3>Users ('+L.length+')</h3><button class="g s" data-c="close_()">Band</button></div><div class="grid"><div class="card stat"><span>Kul accounts</span><b>'+L.length+'</b></div><div class="card stat"><span>Paid</span><b>'+paid+'</b></div><div class="card stat"><span>Login kiya</span><b>'+lg+'</b></div><div class="card stat"><span>Order banaye</span><b>'+act+'</b></div></div>'
+ +L.map(function(u){var p=u.plan!='none';return '<div class="card"><div class="row"><b>'+esc(u.shop||'-')+'</b><span class="tag '+(p?'stDelivered':'low')+'">'+(p?esc(u.plan):'unpaid')+'</span></div><div class="m">'+esc(u.email)+'<br>Account: '+fd(u.created_at)+'<br>Aakhri login: '+fd(u.last_sign_in_at)+'<br>Orders: '+u.orders+(u.expires_at?'<br>Plan khatam: '+new Date(u.expires_at).toLocaleDateString():'')+'</div></div>'}).join(''))}
 /* ---------- demo ---------- */
 function mk(T){return {from:function(t){var rows=T[t]=T[t]||[],st={op:'select',pl:null,f:[],one:0,ord:null,lim:null,ret:false};
  var b={select:function(){if(st.op!='select')st.ret=true;return b},insert:function(r){st.op='insert';st.pl=r;return b},update:function(r){st.op='update';st.pl=r;return b},delete:function(){st.op='delete';return b},upsert:function(r){st.op='upsert';st.pl=r;return b},
@@ -277,14 +396,43 @@ function mk(T){return {from:function(t){var rows=T[t]=T[t]||[],st={op:'select',p
   if(st.one)return {data:out[0]||null,error:null};
   return {data:(st.op=='select'||st.ret)?out:null,error:null}}
  return b}}}
-function seed(){var d=new Date().toISOString(),old=new Date(Date.now()-3*864e5).toISOString(),r=function(a,b){return {R:a,L:b}};
+function seedO(){var d=new Date().toISOString(),old=new Date(Date.now()-3*864e5).toISOString(),r=function(a,b){return {R:a,L:b}};
  return {frames:[{id:'f1',name:'Ray Style RS-101',qty:8,min:2,created_at:d},{id:'f2',name:'Classic Metal M22',qty:1,min:2,created_at:d},{id:'f3',name:'Kids Flex K5',qty:5,min:2,created_at:d}],
  lenses:[{id:'l1',type:'Single Vision',sph:-1,cyl:null,qty:6,min:2,created_at:d},{id:'l2',type:'Single Vision',sph:-2,cyl:-0.5,qty:1,min:2,created_at:d},{id:'l3',type:'Blue Cut',sph:-1.5,cyl:null,qty:4,min:2,created_at:d},{id:'l4',type:'Progressive',sph:1,cyl:null,qty:3,min:2,created_at:d}],
  orders:[{id:'o1',order_no:1,name:'Ali Raza',phone:'923001112222',rx:r({sph:'-2.00',cyl:'-0.50',axis:'90',add:''},{sph:'-1.75',cyl:'-0.25',axis:'85',add:''}),frame:'Ray Style RS-101',lens:'Single Vision',coat:'Anti-Reflective',total:6500,paid:3000,due:null,note:'',status:'Ordered',created_at:d},
   {id:'o2',order_no:2,name:'Sana Khan',phone:'923003334444',rx:r({sph:'+1.50',cyl:'',axis:'',add:'+2.00'},{sph:'+1.75',cyl:'',axis:'',add:'+2.00'}),frame:'Classic Metal M22',lens:'Progressive',coat:'',total:12000,paid:12000,due:null,note:'',status:'Ready',created_at:d},
   {id:'o3',order_no:3,name:'Usman Tariq',phone:'923005556666',rx:r({sph:'-3.00',cyl:'',axis:'',add:''},{sph:'-3.25',cyl:'',axis:'',add:''}),frame:'Kids Flex K5',lens:'Blue Cut',coat:'',total:4500,paid:4500,due:null,note:'',status:'Delivered',created_at:old}],settings:[],payments:[],subscriptions:[],admins:[]}}
-async function startDemo(){DEMO=true;REAL=SB;SB=mk(seed());U={id:'demo',email:'Demo account',created_at:new Date().toISOString(),user_metadata:{shop:'Demo Optical Shop'}};tab='home';await load();render()}
+function seed(t){return t=='optical'?seedO():(t=='tailor'||t=='repair')?seedG(t):seedAuto(t)}
+async function startDemo(t){t=t||'optical';var nm={};nm[t]='Demo '+TPL[t].n.split(' /')[0];DEMO=true;REAL=SB;SB=mk(seed(t));U={id:'demo',email:'Demo account',created_at:new Date().toISOString(),user_metadata:{shop:nm[t],business:t}};db.set={shop:nm[t],phone:'',currency:'Rs'};tab='home';await load();render()}
 function demoBuy(){sheet('<div class="row"><h3>Asli account ke liye</h3><button class="g s" data-c="close_()">Band</button></div><div class="card"><p>Ye demo hai, yahan ka data save nahi hota. Apni dukaan ke liye plan lein.</p><p class="m">Basic plan: '+pk(PLANS.basic.p)+' mahina</p><a target="_blank" rel="noopener" href="https://wa.me/'+fixPhone(PAY.ep)+'?text='+encodeURIComponent('Salam, mujhe Optical Shop Manager ka plan chahiye')+'" style="display:block;text-align:center;text-decoration:none;background:var(--pri);color:var(--on);border-radius:14px;padding:12px 16px;font-weight:700">WhatsApp par rabta karein</a></div>')}
+/* ---------- affiliate ---------- */
+(function(){try{var r=new URLSearchParams(location.search).get('ref');if(r)localStorage.setItem('ref',r.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12))}catch(e){}})();
+function getRef(){try{return localStorage.getItem('ref')||''}catch(e){return ''}}
+var AFF={row:null,coms:[],refs:[]};
+async function affLoad(){var r=await SB.rpc('register_affiliate',{nm:db.set.shop||''});if(bad(r))return;
+ var a=await SB.from('affiliates').select('*').maybeSingle(),c=await SB.from('commissions').select('*').order('created_at',{ascending:false}),f=await SB.rpc('my_referrals');
+ if(bad(a)||bad(c)||bad(f))return;AFF.row=a.data;AFF.coms=c.data||[];AFF.refs=f.data||[]}
+function affLink(){return location.origin+location.pathname+'?ref='+(AFF.row?AFF.row.code:'')}
+function affRender(){$('nav').innerHTML='';$('sn').textContent=db.set.shop;$('today').textContent='Affiliate dashboard';var a=AFF.row;
+ if(!a){$('v').innerHTML='<div class="card m">Load ho raha hai... Agar kuch nazar na aaye to logout karke dobara login karein.</div><button class="g" style="width:100%" data-c="logout()">Logout</button>';return}
+ var now=Date.now(),sm=function(f){return AFF.coms.filter(f).reduce(function(t,c){return t+N(c.amount)},0)},
+ pend=sm(function(c){return c.status=='pending'&&new Date(c.available_at)>now}),pay=sm(function(c){return c.status=='pending'&&new Date(c.available_at)<=now}),paid=sm(function(c){return c.status=='paid'}),
+ payers=AFF.refs.filter(function(r){return r.paid}).length;
+ $('v').innerHTML=(a.status=='active'?'':'<div class="card warn"><b>'+(a.status=='blocked'?'Aap ka account band hai':'Approval ke intezar mein')+'</b><div class="m">'+(a.status=='blocked'?'Madad ke liye rabta karein.':'Admin approve karega to aap ke referrals par commission shuru ho jayega. Aap link abhi bhi share kar sakte hain.')+'</div></div>')
+ +'<div class="hero"><div class="hl">Kul kamaai</div><div class="hn">'+pk(pend+pay+paid)+'</div><div class="hr"><div><b>'+pk(pay)+'</b><span>nikalne ke qabil</span></div><div><b>'+pk(pend)+'</b><span>30 din ke intezar mein</span></div><div><b>'+pk(paid)+'</b><span>mil chuke</span></div></div></div>'
+ +'<div class="grid"><div class="card stat"><span>Signups</span><b>'+AFF.refs.length+'</b></div><div class="card stat"><span>Paying customers</span><b>'+payers+'</b></div></div>'
+ +'<div class="card"><b>Aap ka referral link</b><input id="rl" readonly value="'+esc(affLink())+'"><div class="bar"><button data-c="copyRef()">Copy</button><a target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Dukaan ka hisaab ab mobile par! Demo dekhein: '+affLink())+'" style="display:block;text-align:center;text-decoration:none;border:1px solid var(--pri);color:var(--pri);border-radius:14px;padding:12px 16px;font-weight:700">WhatsApp par bhejein</a></div></div>'
+ +'<div class="card"><b>Commission ke rules</b><div class="m">Pehli payment par <b>50%</b>, phir agle 5 mahine mein har payment par <b>20%</b>. Commission payment approve hone ke <b>30 din baad</b> nikalne ke qabil hota hai. Khud ko refer karna allowed nahi.</div></div>'
+ +'<div class="card"><b>Payout (paise kahan bhejein)</b><input id="po" placeholder="Easypaisa / JazzCash number aur naam" value="'+esc(a.payout||'')+'"><button data-c="savePayout()">Save</button></div>'
+ +'<div class="card"><b>Commissions</b>'+(AFF.coms.length?AFF.coms.slice(0,20).map(function(c){var st=c.status=='paid'?'Mil gaya':c.status=='void'?'Cancel':new Date(c.available_at)<=now?'Nikalne ke qabil':new Date(c.available_at).toLocaleDateString()+' tak intezar';return '<div class="row m" style="margin-top:6px"><span>'+(c.kind=='first'?'Pehli payment':'Agli payment')+' ('+Math.round(N(c.rate)*100)+'%)<br>'+st+'</span><b>'+pk(c.amount)+'</b></div>'}).join(''):'<div class="m">Abhi koi commission nahi.</div>')+'</div>'
+ +'<div class="card"><b>Mere referrals</b>'+(AFF.refs.length?AFF.refs.map(function(r){return '<div class="row m" style="margin-top:6px"><span>'+esc(r.shop)+'<br>'+new Date(r.joined).toLocaleDateString()+'</span><span class="tag '+(r.paid?'stDone':'stNew')+'">'+(r.paid?'Paying':'Signup')+'</span></div>'}).join(''):'<div class="m">Abhi koi signup nahi.</div>')+'</div>'
+ +'<button class="g" style="width:100%;margin-top:6px" data-c="logout()">Logout</button>'}
+function copyRef(){var el=$('rl');try{navigator.clipboard.writeText(el.value).then(function(){toast('Link copy ho gaya')},function(){el.select();toast('Link select hai, copy karein')})}catch(e){el.select();toast('Link select hai, copy karein')}}
+async function savePayout(){var r=await SB.rpc('set_payout',{info:$('po').value.trim()});if(bad(r))return;AFF.row.payout=$('po').value.trim();toast('Save ho gaya')}
+async function adminAff(){var r=await SB.rpc('admin_affiliates');if(bad(r))return;
+ sheet('<div class="row"><h3>Affiliates</h3><button class="g s" data-c="close_()">Band</button></div>'+((r.data||[]).map(function(a){return '<div class="card"><div class="row"><b>'+esc(a.name||'-')+'</b><span class="tag '+(a.status=='active'?'stDone':a.status=='blocked'?'low':'stNew')+'">'+a.status+'</span></div><div class="m">'+esc(a.email)+' | Code: '+esc(a.code)+'<br>Payout: '+esc(a.payout||'-')+'<br>Referrals: '+a.referrals+' | Intezar '+pk(a.pending)+' | Payable '+pk(a.payable)+' | Paid '+pk(a.paid)+'</div><div class="bar">'+(a.status!='active'?'<button data-c="affSt(\''+a.user_id+'\',\'active\')">Activate</button>':'<button class="g" data-c="affSt(\''+a.user_id+'\',\'blocked\')">Block</button>')+(N(a.payable)>0?'<button data-c="affPay(\''+a.user_id+'\')">Paid mark ('+pk(a.payable)+')</button>':'')+'</div></div>'}).join('')||'<p class="m">Abhi koi affiliate nahi.</p>'))}
+async function affSt(id,st){var r=await SB.rpc('set_affiliate_status',{uid:id,st:st});if(bad(r))return;toast('Update ho gaya');adminAff()}
+async function affPay(id){if(!confirm('Payable commission ko paid mark karein? (Pehle payout bhej dein)'))return;var r=await SB.rpc('pay_affiliate',{uid:id});if(bad(r))return;toast('Paid mark ho gaya');adminAff()}
 /* ---------- events ---------- */
 function runA(el,attr){var a=el.getAttribute(attr),m=a&&a.match(/^(\w+)\((.*)\)$/);if(!m||typeof window[m[1]]!=='function')return;
  var args=m[2]===''?[]:m[2].split(',').map(function(x){x=x.trim();if(x==='this.value')return el.value;if(/^'.*'$/.test(x))return x.slice(1,-1);return Number(x)});window[m[1]].apply(null,args)}
