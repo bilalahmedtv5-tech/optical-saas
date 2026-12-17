@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1a2a6c"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"><title>Optical Shop Manager</title>
+<meta name="theme-color" content="#1a2a6c"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dukaan Manager"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"><title>Dukaan Manager</title>
 <style>
 :root{--bg:#f3f4fa;--card:#fff;--ink:#15203b;--mut:#6a7391;--pri:#22358a;--on:#fff;--acc:#e08a2b;--line:#e2e5f0;--soft:#eceffa;--warn:#9a5a0a;--warnbg:#fff1dc;--ok:#157a47;--okbg:#def5e8;--bad:#c0322b;--hd:#1a2a6c;--blue:#1f5fbf;--bluebg:#e0ebfc}
 @media (prefers-color-scheme:dark){:root{--bg:#0d1226;--card:#171e38;--ink:#e8ebf8;--mut:#98a2c6;--pri:#8ea2ff;--on:#0d1226;--acc:#f2a24d;--line:#262f52;--soft:#1f2848;--warn:#f2b366;--warnbg:#3a2a12;--ok:#5fd09a;--okbg:#14352a;--bad:#ff8f86;--hd:#141b3d;--blue:#8fb6ff;--bluebg:#1a2a52}}
@@ -10,11 +10,11 @@ body{background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,-app
 header{background:var(--hd);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 26px;border-radius:0 0 26px 26px}
 .hd{max-width:640px;margin:auto;display:flex;align-items:center;gap:12px}
 .lg{display:inline-flex;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.12);align-items:center;justify-content:center;flex:none}
-.lg svg{width:30px;height:15px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+.lg svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 header h1{margin:0;font-size:19px;font-weight:800;letter-spacing:.1px}header small{color:rgba(255,255,255,.7);font-size:12.5px}
 main{padding:14px 14px 0;max-width:640px;margin:auto}
 .hero{position:relative;overflow:hidden;background:var(--pri);color:var(--on);border-radius:22px;padding:20px;margin:-6px 0 12px}
-.hg{position:absolute;right:-18px;top:-14px;width:170px;height:85px;fill:none;stroke:var(--acc);stroke-width:2;opacity:.55}
+.hg{position:absolute;right:-14px;top:-18px;width:130px;height:130px;fill:none;stroke:var(--acc);stroke-width:1;opacity:.5;stroke-linecap:round;stroke-linejoin:round}
 .hl{font-size:13px;opacity:.85}.hn{font-size:34px;font-weight:800;letter-spacing:-.5px;margin:2px 0 14px}
 .hr{display:flex;gap:18px;flex-wrap:wrap}.hr b{display:block;font-size:20px;white-space:nowrap}.hr span{font-size:12px;opacity:.8}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
@@ -43,20 +43,20 @@ table{width:100%;border-collapse:collapse;text-align:center}td,th{padding:3px}th
 @keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.sheet{animation:none}}
 .sheet>div{max-width:640px;margin:auto}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.bar>*{flex:1}
-.brand{text-align:center;padding:10px 0 4px}.brand .lg{width:64px;height:64px;border-radius:20px;background:var(--pri)}.brand .lg svg{width:40px;height:20px}
+.brand{text-align:center;padding:10px 0 4px}.brand .lg{width:64px;height:64px;border-radius:20px;background:var(--pri)}.brand .lg svg{width:42px;height:42px}
 .brand h2{margin:14px 0 4px;font-size:22px}
 #t{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:22px;z-index:9;display:none;max-width:90%;font-weight:600}
 input.bad,select.bad{border-color:var(--bad)!important;background:var(--warnbg)}
 .tag.stReceived{background:var(--warnbg);color:var(--warn)}.tag.stStitching,.tag.stInRepair{background:var(--bluebg);color:var(--blue)}
 .tag.stDone,.tag.stCompleted{background:var(--okbg);color:var(--ok)}.tag.stNew,.tag.stBooked{background:var(--warnbg);color:var(--warn)}.tag.stPreparing,.tag.stBaking,.tag.stWashing,.tag.stInService,.tag.stInProgress{background:var(--bluebg);color:var(--blue)}
 </style></head><body>
-<header><div class="hd"><span class="lg" id="lg"></span><div><h1 id="sn">Optical Shop Manager</h1><small id="today"></small></div></div></header>
+<header><div class="hd"><span class="lg" id="lg"></span><div><h1 id="sn">Dukaan Manager</h1><small id="today"></small></div></div></header>
 <main id="v"></main>
 <nav id="nav"></nav><div id="t"></div><div id="sh"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
-var LOGO='<svg viewBox="0 0 48 24"><circle cx="12" cy="12" r="9"/><circle cx="36" cy="12" r="9"/><path d="M21 11q3-3 6 0"/></svg>';
+var LOGO='<svg viewBox="0 0 24 24"><path d="M3 9l1.6-5h14.8L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/></svg>';
 var SB_URL='https://optical-api.bilaldesigner381.workers.dev',SB_KEY='sb_publishable_49rc2JYcuiAP5YdfZcXi1g_RdsJkBh3';
 var PAY={name:'',ep:'03011052305',jc:'',bank:'',bankTitle:'',bankAcc:''};
 function payInfo(){return 'Ye raqam in mein se kisi ek par bhejein:'+(PAY.ep?'<div class="row" style="margin-top:6px"><span>Easypaisa</span><b style="font-size:16px">'+esc(PAY.ep)+'</b></div>':'')+(PAY.jc?'<div class="row" style="margin-top:6px"><span>JazzCash</span><b style="font-size:16px">'+esc(PAY.jc)+'</b></div>':'')+(PAY.bankAcc?'<div style="margin-top:8px"><b>'+esc(PAY.bank)+'</b><br>Account title: '+esc(PAY.bankTitle)+'<br>Account/IBAN: <b>'+esc(PAY.bankAcc)+'</b></div>':'')+(PAY.name?'<div style="margin-top:6px">Account naam: '+esc(PAY.name)+'</div>':'')}
@@ -181,12 +181,12 @@ function seedG(t){var d=new Date().toISOString(),old=new Date(Date.now()-3*864e5
 var DEMO=false,REAL=null;
 var mode='login',recovering=/type=recovery/.test(location.hash);
 if(/error_description=/.test(location.hash)){history.replaceState(null,'',location.pathname);setTimeout(function(){toast('Reset link purana ya galat hai. Dobara try karein')},600)}
-function authUI(m){if(m)mode=m;if(mode=='forgot')return forgotUI();var reg=mode=='reg';$('nav').innerHTML='';$('sn').textContent='Optical Shop Manager';$('today').textContent=reg?'Naya account banayein':'Login';
- $('v').innerHTML='<div class="brand"><div class="lg">'+LOGO+'</div><h2>'+(reg?'Dukaan ka account banayein':'Khush aamdeed')+'</h2><p class="m">Dukaan ka poora hisaab, ek jagah</p></div><div class="card">'+(reg?'<label>Aap ka business</label><select id="bz">'+Object.keys(TPL).map(function(k){return '<option value="'+k+'">'+TPL[k].n+'</option>'}).join('')+'<option value="affiliate">Affiliate marketer (commission kamayein)</option></select><label>Shop ya aap ka naam (zaroori)</label><input id="sh1" placeholder="Jaise: Noor Traders">':'')+'<label>Email</label><input id="em" type="email" autocomplete="email"><label>Password (kam az kam 6 harf)</label><input id="pw" type="password" autocomplete="'+(reg?'new-password':'current-password')+'"><div class="bar"><button data-c="'+(reg?'signup()':'login()')+'">'+(reg?'Account banayein':'Login')+'</button></div><div class="bar"><button class="g" data-c="authUI(\''+(reg?'login':'reg')+'\')">'+(reg?'Pehle se account hai? Login':'Naya account banayein')+'</button></div>'+(reg?'':'<div class="bar"><button class="g" data-c="authUI(\'forgot\')">Password bhool gaye?</button></div><label>Pehle demo dekhein (data save nahi hota)</label><select id="dm">'+Object.keys(TPL).map(function(k){return '<option value="'+k+'">'+TPL[k].n+'</option>'}).join('')+'</select><div class="bar"><button data-c="demoGo()" style="background:var(--acc);color:#1d1306">Demo dekhein</button></div>')+'</div>'}
-function forgotUI(){$('nav').innerHTML='';$('sn').textContent='Optical Shop Manager';$('today').textContent='Password reset';
+function authUI(m){if(m)mode=m;if(mode=='forgot')return forgotUI();var reg=mode=='reg';$('nav').innerHTML='';$('sn').textContent='Dukaan Manager';$('today').textContent=reg?'Naya account banayein':'Login';
+ $('v').innerHTML=installCard()+'<div class="brand"><div class="lg">'+LOGO+'</div><h2>'+(reg?'Dukaan ka account banayein':'Khush aamdeed')+'</h2><p class="m">Dukaan ka poora hisaab, ek jagah</p></div><div class="card">'+(reg?'<label>Aap ka business</label><select id="bz">'+Object.keys(TPL).map(function(k){return '<option value="'+k+'">'+TPL[k].n+'</option>'}).join('')+'<option value="affiliate">Affiliate marketer (commission kamayein)</option></select><label>Shop ya aap ka naam (zaroori)</label><input id="sh1" placeholder="Jaise: Noor Traders">':'')+'<label>Email</label><input id="em" type="email" autocomplete="email"><label>Password (kam az kam 6 harf)</label><input id="pw" type="password" autocomplete="'+(reg?'new-password':'current-password')+'"><div class="bar"><button data-c="'+(reg?'signup()':'login()')+'">'+(reg?'Account banayein':'Login')+'</button></div><div class="bar"><button class="g" data-c="authUI(\''+(reg?'login':'reg')+'\')">'+(reg?'Pehle se account hai? Login':'Naya account banayein')+'</button></div>'+(reg?'':'<div class="bar"><button class="g" data-c="authUI(\'forgot\')">Password bhool gaye?</button></div><label>Pehle demo dekhein (data save nahi hota)</label><select id="dm">'+Object.keys(TPL).map(function(k){return '<option value="'+k+'">'+TPL[k].n+'</option>'}).join('')+'</select><div class="bar"><button data-c="demoGo()" style="background:var(--acc);color:#1d1306">Demo dekhein</button></div>')+'</div>'}
+function forgotUI(){$('nav').innerHTML='';$('sn').textContent='Dukaan Manager';$('today').textContent='Password reset';
  $('v').innerHTML='<div class="brand"><div class="lg">'+LOGO+'</div><h2>Password bhool gaye?</h2><p class="m">Apni email likhein, reset ka link bhej diya jayega</p></div><div class="card"><label>Email</label><input id="em" type="email" autocomplete="email"><div class="bar"><button data-c="sendReset()">Reset link bhejein</button></div><div class="bar"><button class="g" data-c="authUI(\'login\')">Wapas Login</button></div></div>'}
 async function sendReset(){var e=$('em').value.trim();if(!e)return toast('Email likhein');var r=await SB.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});if(bad(r))return;toast('Link bhej diya gaya hai. Inbox aur Spam dono dekhein');authUI('login')}
-function recoveryUI(){$('nav').innerHTML='';$('sn').textContent='Optical Shop Manager';$('today').textContent='Naya password';
+function recoveryUI(){$('nav').innerHTML='';$('sn').textContent='Dukaan Manager';$('today').textContent='Naya password';
  $('v').innerHTML='<div class="brand"><div class="lg">'+LOGO+'</div><h2>Naya password rakhein</h2></div><div class="card"><label>Naya password (kam az kam 6 harf)</label><input id="np" type="password" autocomplete="new-password"><label>Dobara likhein</label><input id="np2" type="password" autocomplete="new-password"><div class="bar"><button data-c="setPw()">Password save karein</button></div></div>'}
 async function setPw(){var a=$('np').value,b=$('np2').value;if(a.length<6)return toast('Password kam az kam 6 harf ka ho');if(a!==b)return toast('Dono password match nahi karte');
  var r=await SB.auth.updateUser({password:a});if(bad(r))return;recovering=false;history.replaceState(null,'',location.pathname);toast('Naya password lag gaya');boot()}
@@ -214,7 +214,7 @@ function render(){if(BT()=='affiliate')return affRender();nav();$('sn').textCont
 function home(){var td=iso(),mo=td.slice(0,7),O=db.orders,tS=0,mS=0,bal=0,ph={},tc=0;
  O.forEach(function(o){if(o.date==td){tS+=N(o.total);tc++}if(o.date.slice(0,7)==mo)mS+=N(o.total);bal+=N(o.total)-N(o.paid);ph[o.phone]=1});
  var lf=lowF(),ll=lowL(),nl=lf.length+ll.length,pend=O.filter(function(o){return o.status!=doneS()});
- $('v').innerHTML='<div class="hero"><svg class="hg" viewBox="0 0 48 24"><circle cx="12" cy="12" r="9"/><circle cx="36" cy="12" r="9"/><path d="M21 11q3-3 6 0"/></svg><div class="hl">Aaj ki sale</div><div class="hn">'+rs(tS)+'</div><div class="hr"><div><b>'+tc+'</b><span>aaj ke customer</span></div><div><b>'+pend.length+'</b><span>pending orders</span></div></div></div>'
+ $('v').innerHTML='<div class="hero"><svg class="hg" viewBox="0 0 24 24"><path d="M3 9l1.6-5h14.8L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/></svg><div class="hl">Aaj ki sale</div><div class="hn">'+rs(tS)+'</div><div class="hr"><div><b>'+tc+'</b><span>aaj ke customer</span></div><div><b>'+pend.length+'</b><span>pending orders</span></div></div></div>'
  +'<div class="grid"><div class="card stat"><span>Is mahine ki sale</span><b>'+rs(mS)+'</b></div><div class="card stat"><span>Baqaya (udhaar)</span><b class="'+(bal>0?'neg':'')+'">'+rs(bal)+'</b></div><div class="card stat"><span>Kul customers</span><b>'+Object.keys(ph).length+'</b></div><div class="card stat"><span>Low stock items</span><b class="'+(nl?'neg':'')+'">'+nl+'</b></div></div>'
  +(nl?'<div class="card warn"><b>Low stock alert</b>'+lf.map(function(f){return '<div>'+tpl().frameWord+': '+esc(f.name)+' ('+f.qty+' bacha)</div>'}).join('')+ll.map(function(l){return '<div>Lens: '+esc(lname(l))+' ('+l.qty+' jori bachi)</div>'}).join('')+'</div>':'<div class="card m">Stock theek hai. Koi low alert nahi.</div>')
  +planBar()+'<button class="fab" data-c="newOrder()">+ Naya order</button>'}
@@ -343,7 +343,7 @@ async function adj(id,n){var t=db.frames.some(function(z){return z.id==id})?'fra
 async function rm(id){if(!confirm('Hata dein?'))return;var t=db.frames.some(function(z){return z.id==id})?'frames':'lenses',r=await SB.from(t).delete().eq('id',id);if(bad(r))return;db[t]=db[t].filter(function(z){return z.id!=id});st2()}
 /* ---------- settings ---------- */
 function more(){$('v').innerHTML='<div class="card"><b>Shop details (slip par aayengi)</b><input id="sp" placeholder="Shop ka naam" value="'+esc(db.set.shop)+'"><input id="sq" placeholder="Shop ka number" value="'+esc(db.set.phone)+'"><input id="sc" placeholder="Currency (Rs, $, AED...)" value="'+esc(db.set.currency)+'"><button data-c="setS()">Save</button></div>'
- +(BT()=='custom'?fieldsCard():'')+planCard()+'<div class="card"><div class="m">Login: '+esc(U&&U.email)+'</div><p class="m">Aap ka data online mehfooz hai, kisi bhi phone par login karke khul jata hai.</p><button class="g" data-c="logout()">Logout</button></div>'}
+ +(BT()=='custom'?fieldsCard():'')+installCard()+planCard()+'<div class="card"><div class="m">Login: '+esc(U&&U.email)+'</div><p class="m">Aap ka data online mehfooz hai, kisi bhi phone par login karke khul jata hai.</p><button class="g" data-c="logout()">Logout</button></div>'}
 async function setS(){var s={user_id:U.id,shop:$('sp').value||'My Optical Shop',phone:$('sq').value,currency:$('sc').value||'Rs'},r=await SB.from('settings').upsert(s);if(bad(r))return;db.set=Object.assign(db.set,s);toast('Save ho gaya');render()}
 /* ---------- plan aur payment ---------- */
 var pk=function(x){return 'Rs '+N(x).toLocaleString('en-US')};
@@ -352,7 +352,7 @@ function daysLeft(d){return Math.max(0,Math.ceil((d-new Date())/864e5))}
 function plan(){if(DEMO)return 'demo';if(db.isAdmin)return 'admin';if(db.sub&&db.sub.expires_at&&new Date(db.sub.expires_at)>new Date()&&PLANS[db.sub.plan])return db.sub.plan;return 'none'}
 function planLabel(){var p=plan();if(p=='demo')return 'Demo (data save nahi hota)';if(p=='admin')return 'Admin';if(p=='none')return 'Koi plan chalu nahi';return PLANS[p].n+' - '+new Date(db.sub.expires_at).toDateString()+' tak'}
 function monthCount(){var m=iso().slice(0,7);return db.orders.filter(function(o){return o.date.slice(0,7)==m}).length}
-function lock(){$('v').innerHTML='<div class="card" style="text-align:center;padding:28px 18px"><h3 style="margin:0 0 8px">Plan chalu nahi</h3><p class="m">Optical Shop Manager istemal karne ke liye plan lein. Payment check hote hi plan foran chalu ho jata hai.</p><button style="width:100%" data-c="plans()">Plan aur payment</button></div>'}
+function lock(){$('v').innerHTML='<div class="card" style="text-align:center;padding:28px 18px"><h3 style="margin:0 0 8px">Plan chalu nahi</h3><p class="m">Dukaan Manager istemal karne ke liye plan lein. Payment check hote hi plan foran chalu ho jata hai.</p><button style="width:100%" data-c="plans()">Plan aur payment</button></div>'}
 function planBar(){var p=plan();if(p=='admin')return '';
  if(p=='demo')return '<div class="card warn row"><div><b>Demo mode</b><div class="m">Yahan ka data save nahi hota. Sab kuch aazma kar dekhein.</div></div><button class="s" data-c="demoBuy()">Asli account</button></div>';
  if(p=='none')return '<div class="card warn row"><div><b>Plan chalu nahi</b><div class="m">Naya order banane ke liye plan lein</div></div><button class="s" data-c="plans()">Plan lein</button></div>';
@@ -404,7 +404,7 @@ function seedO(){var d=new Date().toISOString(),old=new Date(Date.now()-3*864e5)
   {id:'o3',order_no:3,name:'Usman Tariq',phone:'923005556666',rx:r({sph:'-3.00',cyl:'',axis:'',add:''},{sph:'-3.25',cyl:'',axis:'',add:''}),frame:'Kids Flex K5',lens:'Blue Cut',coat:'',total:4500,paid:4500,due:null,note:'',status:'Delivered',created_at:old}],settings:[],payments:[],subscriptions:[],admins:[]}}
 function seed(t){return t=='optical'?seedO():(t=='tailor'||t=='repair')?seedG(t):seedAuto(t)}
 async function startDemo(t){t=t||'optical';var nm={};nm[t]='Demo '+TPL[t].n.split(' /')[0];DEMO=true;REAL=SB;SB=mk(seed(t));U={id:'demo',email:'Demo account',created_at:new Date().toISOString(),user_metadata:{shop:nm[t],business:t}};db.set={shop:nm[t],phone:'',currency:'Rs'};tab='home';await load();render()}
-function demoBuy(){sheet('<div class="row"><h3>Asli account ke liye</h3><button class="g s" data-c="close_()">Band</button></div><div class="card"><p>Ye demo hai, yahan ka data save nahi hota. Apni dukaan ke liye plan lein.</p><p class="m">Basic plan: '+pk(PLANS.basic.p)+' mahina</p><a target="_blank" rel="noopener" href="https://wa.me/'+fixPhone(PAY.ep)+'?text='+encodeURIComponent('Salam, mujhe Optical Shop Manager ka plan chahiye')+'" style="display:block;text-align:center;text-decoration:none;background:var(--pri);color:var(--on);border-radius:14px;padding:12px 16px;font-weight:700">WhatsApp par rabta karein</a></div>')}
+function demoBuy(){sheet('<div class="row"><h3>Asli account ke liye</h3><button class="g s" data-c="close_()">Band</button></div><div class="card"><p>Ye demo hai, yahan ka data save nahi hota. Apni dukaan ke liye plan lein.</p><p class="m">Basic plan: '+pk(PLANS.basic.p)+' mahina</p><a target="_blank" rel="noopener" href="https://wa.me/'+fixPhone(PAY.ep)+'?text='+encodeURIComponent('Salam, mujhe Dukaan Manager ka plan chahiye')+'" style="display:block;text-align:center;text-decoration:none;background:var(--pri);color:var(--on);border-radius:14px;padding:12px 16px;font-weight:700">WhatsApp par rabta karein</a></div>')}
 /* ---------- affiliate ---------- */
 (function(){try{var r=new URLSearchParams(location.search).get('ref');if(r)localStorage.setItem('ref',r.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12))}catch(e){}})();
 function getRef(){try{return localStorage.getItem('ref')||''}catch(e){return ''}}
@@ -433,6 +433,16 @@ async function adminAff(){var r=await SB.rpc('admin_affiliates');if(bad(r))retur
  sheet('<div class="row"><h3>Affiliates</h3><button class="g s" data-c="close_()">Band</button></div>'+((r.data||[]).map(function(a){return '<div class="card"><div class="row"><b>'+esc(a.name||'-')+'</b><span class="tag '+(a.status=='active'?'stDone':a.status=='blocked'?'low':'stNew')+'">'+a.status+'</span></div><div class="m">'+esc(a.email)+' | Code: '+esc(a.code)+'<br>Payout: '+esc(a.payout||'-')+'<br>Referrals: '+a.referrals+' | Intezar '+pk(a.pending)+' | Payable '+pk(a.payable)+' | Paid '+pk(a.paid)+'</div><div class="bar">'+(a.status!='active'?'<button data-c="affSt(\''+a.user_id+'\',\'active\')">Activate</button>':'<button class="g" data-c="affSt(\''+a.user_id+'\',\'blocked\')">Block</button>')+(N(a.payable)>0?'<button data-c="affPay(\''+a.user_id+'\')">Paid mark ('+pk(a.payable)+')</button>':'')+'</div></div>'}).join('')||'<p class="m">Abhi koi affiliate nahi.</p>'))}
 async function affSt(id,st){var r=await SB.rpc('set_affiliate_status',{uid:id,st:st});if(bad(r))return;toast('Update ho gaya');adminAff()}
 async function affPay(id){if(!confirm('Payable commission ko paid mark karein? (Pehle payout bhej dein)'))return;var r=await SB.rpc('pay_affiliate',{uid:id});if(bad(r))return;toast('Paid mark ho gaya');adminAff()}
+/* ---------- install (PWA) ---------- */
+var IP=null;
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();IP=e;if(!U&&!document.querySelector('.sheet')&&typeof authUI=='function'&&mode!='forgot')authUI()});
+window.addEventListener('appinstalled',function(){IP=null;toast('App install ho gayi')});
+function isStandalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone}
+function installCard(){if(isStandalone())return '';var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ if(IP)return '<div class="card row"><div><b>App install karein</b><div class="m">Home Screen par icon, full screen mein</div></div><button class="s" data-c="installApp()">Install</button></div>';
+ if(ios)return '<div class="card m"><b>iPhone par install:</b> Safari mein Share button dabayein, phir <b>Add to Home Screen</b>.</div>';return ''}
+function installApp(){if(!IP)return toast('Chrome menu (3 dots) mein Install app ya Add to Home screen dabayein',4000);IP.prompt();IP.userChoice.then(function(){IP=null;if(!U)authUI()})}
 /* ---------- events ---------- */
 function runA(el,attr){var a=el.getAttribute(attr),m=a&&a.match(/^(\w+)\((.*)\)$/);if(!m||typeof window[m[1]]!=='function')return;
  var args=m[2]===''?[]:m[2].split(',').map(function(x){x=x.trim();if(x==='this.value')return el.value;if(/^'.*'$/.test(x))return x.slice(1,-1);return Number(x)});window[m[1]].apply(null,args)}
